@@ -57,14 +57,26 @@
   };
 
   // ── Фракции для карты территорий (добавляй новые здесь) ────
-  // type: 'gang' | 'gov' | 'trade' | 'neutral' — используется фильтрами на карте
+  // type: 'gang' | 'gov' | 'trade' | 'merc' | 'corp' | 'neutral' — используется фильтрами на карте
   const FACTIONS = {
-    neutral: { name: 'Нейтральная',       type: 'neutral', color: '#8a93ad', emblem: '⚪' },
-    pdc:     { name: 'Police Department', type: 'gov',     color: '#4da6ff', emblem: '🛡️' },
-    bounty:  { name: 'Bounty Hunters',    type: 'gang',    color: '#ff5544', emblem: '💀' },
-    traders: { name: 'Торговая Гильдия',  type: 'trade',   color: '#FFD700', emblem: '💰' },
-    mercs:   { name: 'Независимые Наёмники', type: 'merc', color: '#a86bff', emblem: '⚔️' },
-    family:  { name: 'Семья Trehkorochkin',  type: 'gang', color: '#ff4d9d', emblem: '🎩' }
+    neutral: { name: 'Нейтральная',       type: 'neutral', color: '#8a93ad', emblem: '—' },
+    pdc:     { name: 'Police Department', type: 'gov',     color: '#4da6ff', emblem: 'PD', icon: 'images/icons/pdc.svg' },
+    bounty:  { name: 'Bounty Hunters',    type: 'gang',    color: '#ff5544', emblem: 'BH', icon: 'images/icons/bounty.svg' },
+    traders: { name: 'Торговая Гильдия',  type: 'trade',   color: '#FFD700', emblem: 'ТГ', icon: 'images/icons/traders.svg' },
+    mercs:   { name: 'Независимые Наёмники', type: 'merc', color: '#a86bff', emblem: 'НН', icon: 'images/icons/mercs.svg' },
+    family:  { name: 'Семья Trehkorochkin',  type: 'gang', color: '#ff4d9d', emblem: 'СТ', icon: 'images/icons/family.svg' },
+
+    // корпорации (описания — в sector3.html)
+    czerka:   { name: 'Czerka Arms',         type: 'corp', color: '#e8935a', emblem: 'CZ', icon: 'images/icons/czerka.svg' },
+    blastech: { name: 'BlasTech Industries', type: 'corp', color: '#ee6f78', emblem: 'BT', icon: 'images/icons/blastech.svg' },
+    kuat:     { name: 'Kuat Drive Yards',    type: 'corp', color: '#74a6f2', emblem: 'KD', icon: 'images/icons/kuat.svg' },
+    sienar:   { name: 'Sienar Systems',      type: 'corp', color: '#a596f5', emblem: 'SS', icon: 'images/icons/sienar.svg' },
+    banking:  { name: 'Банковский клан',     type: 'corp', color: '#e8c36e', emblem: 'БК', icon: 'images/icons/banking.svg' },
+    arakyd:   { name: 'Arakyd Industries',   type: 'corp', color: '#62cdc8', emblem: 'AR', icon: 'images/icons/arakyd.svg' },
+    merrsonn: { name: 'Merr-Sonn Munitions', type: 'corp', color: '#f0b04f', emblem: 'MS', icon: 'images/icons/merrsonn.svg' },
+    sorosuub: { name: 'SoroSuub',            type: 'corp', color: '#93cf72', emblem: 'SR', icon: 'images/icons/sorosuub.svg' },
+    xucphra:  { name: 'Xucphra',             type: 'corp', color: '#e78ac6', emblem: 'XU', icon: 'images/icons/xucphra.svg' },
+    zaltin:   { name: 'Zaltin',              type: 'corp', color: '#86d8ea', emblem: 'ZA', icon: 'images/icons/zaltin.svg' }
   };
 
   // ── Территории города (владельцев меняет GM из admin.html) ─

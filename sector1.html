@@ -5,10 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Карта и Маршруты | Rise of the Republic</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syncopate:wght@400;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <!-- Firebase (территории синхронизируются через TerritoryService в mission.js) -->
@@ -16,79 +13,39 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
     <link rel="stylesheet" href="theme.css">
     <style>
-        /* ── Голо-рамка карты ─────────────────────────────── */
-        .holo-frame { position: relative; }
+        /* ── Рамка карты ─────────────────────────────── */
+        .map-frame { position: relative; isolation: isolate; } /* карта не перекрывает меню и панель зоны */
 
-        .holo-map {
+        .city-map {
             width: 100%;
             height: 600px;
             background: #07071A;
-            border: 1px solid rgba(255, 215, 0, 0.25);
+            border: 1px solid rgba(227, 189, 106, 0.25);
             border-radius: 8px;
-            box-shadow: 0 0 30px rgba(255, 215, 0, 0.06);
         }
 
         @media (max-width: 640px) {
-            .holo-map { height: 420px; }
+            .city-map { height: 420px; }
         }
 
-        .holo-map .leaflet-image-layer {
+        .city-map .leaflet-image-layer {
             filter: saturate(0.85) contrast(1.08);
         }
 
-        /* сетка координат + виньетка + HUD-уголки поверх карты */
-        .holo-overlay {
-            position: absolute;
-            inset: 0;
-            z-index: 800;
-            pointer-events: none;
-            border-radius: 8px;
-            background-image:
-                linear-gradient(rgba(255, 215, 0, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 215, 0, 0.03) 1px, transparent 1px);
-            background-size: 60px 60px;
-            box-shadow: inset 0 0 90px rgba(5, 5, 15, 0.85);
-        }
-
-        .holo-overlay::before, .holo-overlay::after {
-            content: '';
-            position: absolute;
-            width: 26px;
-            height: 26px;
-            border: 2px solid rgba(255, 215, 0, 0.6);
-        }
-
-        .holo-overlay::before { top: 10px; left: 10px; border-right: none; border-bottom: none; }
-        .holo-overlay::after { bottom: 10px; right: 10px; border-left: none; border-top: none; }
-
-        /* ── Зоны: бегущие границы + пульс оспариваемых ───── */
-        .zone-path {
-            stroke-dasharray: 10 6;
-            animation: dashMove 1.6s linear infinite;
-        }
-
-        .zone-contested {
-            animation: dashMove 0.8s linear infinite, contestedPulse 1.8s ease-in-out infinite;
-        }
-
-        @keyframes dashMove {
-            to { stroke-dashoffset: -32; }
-        }
-
-        @keyframes contestedPulse {
-            0%, 100% { fill-opacity: 0.08; }
-            50% { fill-opacity: 0.3; }
-        }
+        /* оспариваемая зона — пунктирная граница */
+        .zone-path { transition: fill-opacity 0.3s ease; }
+        .zone-contested { stroke-dasharray: 10 6; animation: dashMove 1.2s linear infinite, contestedPulse 2.4s ease-in-out infinite; }
+        @keyframes dashMove { to { stroke-dashoffset: -32; } }
+        @keyframes contestedPulse { 50% { fill-opacity: 0.42; } }
+        .ze-badge img { width: 22px; height: 22px; }
 
         /* подписи зон прямо на карте */
         .leaflet-tooltip.zone-label {
             background: rgba(10, 10, 26, 0.85);
-            border: 1px solid rgba(255, 215, 0, 0.35);
+            border: 1px solid rgba(227, 189, 106, 0.35);
             color: #fff;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 10px;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
+            font-family: inherit;
+            font-size: 12px;
             padding: 3px 8px;
             border-radius: 2px;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
@@ -111,7 +68,6 @@
             font-size: 15px;
             background: rgba(8, 8, 20, 0.78);
             border: 1px solid rgba(255, 255, 255, 0.25);
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
             pointer-events: none;
             transition: border-color 0.4s ease, box-shadow 0.4s ease;
         }
@@ -126,11 +82,9 @@
         }
 
         .legend-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.62rem;
-            letter-spacing: 0.2em;
-            color: rgba(255, 215, 0, 0.7);
-            text-transform: uppercase;
+            font-family: inherit;
+            font-size: 0.85rem;
+            color: rgba(227, 189, 106, 0.7);
             margin-right: 0.4rem;
         }
 
@@ -141,7 +95,7 @@
             padding: 0.5rem 0.85rem;
             border: 1px solid rgba(255, 255, 255, 0.15);
             border-radius: 2px;
-            font-size: 0.75rem;
+            font-size: 0.85rem;
             color: rgba(255, 255, 255, 0.45);
             cursor: pointer;
             transition: all 0.25s ease;
@@ -159,12 +113,12 @@
         }
 
         .legend-chip:has(input:checked) {
-            border-color: rgba(255, 215, 0, 0.5);
+            border-color: rgba(227, 189, 106, 0.5);
             color: #fff;
-            background: rgba(255, 215, 0, 0.06);
+            background: rgba(227, 189, 106, 0.06);
         }
 
-        .legend-chip:has(input:checked) .lg-dot { opacity: 1; box-shadow: 0 0 8px currentColor; }
+        .legend-chip:has(input:checked) .lg-dot { opacity: 1; }
 
         /* ── Панель зоны (клик по территории) ─────────────── */
         .zone-panel {
@@ -176,10 +130,9 @@
             max-height: calc(100vh - var(--nav-h) - 32px);
             overflow-y: auto;
             z-index: 70;
-            background: rgba(12, 12, 30, 0.96);
-            border: 1px solid rgba(255, 215, 0, 0.3);
+            background: var(--surface);
+            border: 1px solid rgba(227, 189, 106, 0.3);
             border-radius: 3px;
-            backdrop-filter: blur(16px);
             transition: right 0.4s cubic-bezier(0.19, 1, 0.22, 1);
         }
 
@@ -206,7 +159,7 @@
             width: 38px;
             height: 38px;
             background: rgba(10, 10, 26, 0.8);
-            border: 1px solid rgba(255, 215, 0, 0.35);
+            border: 1px solid rgba(227, 189, 106, 0.35);
             color: var(--gold);
             font-size: 1.3rem;
             cursor: pointer;
@@ -217,7 +170,7 @@
             transition: all 0.3s ease;
         }
 
-        .zp-close:hover { box-shadow: 0 0 12px rgba(255, 215, 0, 0.4); transform: rotate(90deg); }
+        .zp-close:hover { background: var(--surface-hover); }
 
         .zp-img-wrap { position: relative; }
 
@@ -232,26 +185,22 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(to top, rgba(12, 12, 30, 0.95), transparent 55%);
+            background: linear-gradient(to top, #131728, transparent 55%);
         }
 
         .zp-body { padding: 1.2rem 1.4rem 1.4rem; }
 
         .zp-owner {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.68rem;
-            letter-spacing: 0.15em;
-            text-transform: uppercase;
+            font-family: inherit;
+            font-size: 0.85rem;
             margin-bottom: 0.5rem;
         }
 
         .zp-name {
             font-size: 1.1rem;
             font-weight: 700;
-            text-transform: uppercase;
             color: #fff;
             margin-bottom: 0.6rem;
-            letter-spacing: -0.01em;
         }
 
         .zp-desc {
@@ -263,37 +212,30 @@
 
         .zp-status {
             display: inline-block;
-            font-size: 0.62rem;
+            font-size: 0.85rem;
             font-weight: 700;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
             padding: 0.45rem 0.8rem;
             border: 1px solid;
             border-radius: 2px;
         }
 
-        .zp-status.controlled { color: var(--green); border-color: rgba(0, 255, 136, 0.4); background: rgba(0, 255, 136, 0.06); }
-        .zp-status.contested { color: var(--amber); border-color: rgba(255, 140, 0, 0.45); background: rgba(255, 140, 0, 0.07); animation: contestedBadge 1.6s ease-in-out infinite; }
+        .zp-status.controlled { color: var(--green); border-color: rgba(111, 199, 154, 0.4); background: rgba(111, 199, 154, 0.06); }
+        .zp-status.contested { color: var(--amber); border-color: rgba(217, 145, 74, 0.45); background: rgba(217, 145, 74, 0.07); }
 
-        @keyframes contestedBadge {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.55; }
-        }
-
-        /* ── Развед-карточки скриншотов ───────────────────── */
-        .recon-card {
+        /* ── Карточки районов ───────────────────── */
+        .zone-photo-card {
             position: relative;
             overflow: hidden;
-            border: 1px solid rgba(255, 215, 0, 0.18);
+            border: 1px solid rgba(227, 189, 106, 0.18);
             border-radius: 3px;
             background: #0E0E20;
             cursor: pointer;
             transition: transform 0.35s cubic-bezier(0.2, 1, 0.3, 1), border-color 0.35s ease;
         }
 
-        .recon-card:hover { transform: translateY(-4px); border-color: rgba(255, 215, 0, 0.55); }
+        .zone-photo-card:hover { transform: translateY(-4px); border-color: rgba(227, 189, 106, 0.55); }
 
-        .recon-card img {
+        .zone-photo-card img {
             width: 100%;
             height: 12rem;
             object-fit: cover;
@@ -301,21 +243,9 @@
             transition: transform 0.5s ease;
         }
 
-        .recon-card:hover img { transform: scale(1.06); }
+        .zone-photo-card:hover img { transform: scale(1.06); }
 
-        .recon-card::before, .recon-card::after {
-            content: '';
-            position: absolute;
-            width: 18px;
-            height: 18px;
-            border: 2px solid rgba(255, 215, 0, 0.7);
-            z-index: 2;
-        }
-
-        .recon-card::before { top: 10px; left: 10px; border-right: none; border-bottom: none; }
-        .recon-card::after { top: 10px; right: 10px; border-left: none; border-bottom: none; }
-
-        .recon-overlay {
+        .zone-photo-overlay {
             position: absolute;
             left: 0; right: 0; bottom: 0;
             padding: 2rem 1rem 0.8rem;
@@ -326,39 +256,30 @@
             z-index: 1;
         }
 
-        .recon-name {
-            font-family: 'Syncopate', sans-serif;
-            font-size: 0.72rem;
+        .zone-photo-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.85rem;
             font-weight: 700;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
             color: #fff;
         }
 
-        .recon-owner {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.6rem;
-            letter-spacing: 0.12em;
+        .zone-photo-owner {
+            font-family: inherit;
+            font-size: 0.85rem;
         }
 
         @media (hover: none) {
-            .recon-card:hover { transform: none; }
-            .recon-card:hover img { transform: none; }
+            .zone-photo-card:hover { transform: none; }
+            .zone-photo-card:hover img { transform: none; }
         }
 
         /* ── Точка спавна ──────────────────────────────────── */
-        @keyframes spawnPulse {
-            0% { transform: scale(1); opacity: 0.9; }
-            100% { transform: scale(2.8); opacity: 0; }
-        }
-
         .spawn-dot {
             width: 32px;
             height: 32px;
-            background: #FFD700;
+            background: #e3bd6a;
             border-radius: 50%;
             border: 3px solid #fff;
-            box-shadow: 0 0 18px #FFD700, 0 0 36px rgba(255, 215, 0, 0.5);
             position: relative;
             z-index: 2;
             display: flex;
@@ -368,40 +289,33 @@
         }
 
         .spawn-ring {
-            position: absolute;
-            top: 0; left: 0;
-            width: 32px;
-            height: 32px;
+            position: absolute; inset: 0;
             border-radius: 50%;
-            border: 2px solid #FFD700;
-            animation: spawnPulse 1.8s ease-out infinite;
+            border: 2px solid #e3bd6a;
+            animation: spawnPulse 2.4s ease-out infinite;
         }
-
-        .spawn-ring:nth-child(2) { animation-delay: 0.6s; }
-        .spawn-ring:nth-child(3) { animation-delay: 1.2s; }
+        .spawn-ring + .spawn-ring { animation-delay: 1.2s; }
+        @keyframes spawnPulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
 
         .leaflet-tooltip.spawn-tooltip {
             background: rgba(8, 8, 22, 0.92);
-            border: 1px solid #FFD700;
-            color: #FFD700;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 10px;
+            border: 1px solid #e3bd6a;
+            color: #e3bd6a;
+            font-family: inherit;
+            font-size: 12px;
             font-weight: 700;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
             padding: 4px 10px;
             border-radius: 2px;
             white-space: nowrap;
-            box-shadow: 0 0 14px rgba(255, 215, 0, 0.35);
         }
 
-        .leaflet-tooltip.spawn-tooltip::before { border-top-color: #FFD700; }
+        .leaflet-tooltip.spawn-tooltip::before { border-top-color: #e3bd6a; }
     </style>
 </head>
 <body class="antialiased">
     <nav class="site-nav">
         <div class="nav-inner">
-            <a href="index.html" class="logo"><span class="logo-mark">✦</span>Городской Ивент</a>
+            <a href="index.html" class="logo">Городской Ивент</a>
             <div class="nav-links">
                 <a href="index.html" class="nav-link">Главная</a>
                 <a href="quests.html" class="nav-link">Миссии</a>
@@ -413,151 +327,113 @@
         </div>
     </nav>
 
-    <header class="relative min-h-screen flex items-center justify-center px-8 overflow-hidden pt-24">
-        <div class="absolute inset-0 z-0">
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] border border-yellow-400/[0.04] rounded-full"></div>
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[60vw] border border-white/[0.02] rounded-full"></div>
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[40vw] h-[40vw] border border-yellow-400/[0.06] rounded-full"></div>
-        </div>
-
-        <div class="max-w-7xl mx-auto w-full relative z-10">
-            <div class="grid grid-cols-12 gap-8">
-                <div class="col-span-12 lg:col-span-4 hero-reveal">
-                    <div class="space-y-12">
-                        <div>
-                            <span class="text-yellow-400 font-bold tracking-[0.4em] uppercase text-[9px] mb-4 block">// Карта и Маршруты · Корусант</span>
-                            <p class="text-lg text-neutral-300 leading-relaxed">
-                                Исследуйте всю карту города. Кликни по зоне — увидишь владельца, статус и разведснимок территории.
-                            </p>
-                        </div>
-                        <a href="#map-anchor" class="bg-yellow-400 text-black py-5 px-10 text-[11px] font-bold tracking-[0.3em] uppercase hover:bg-white transition-all w-fit inline-block">
-                            Открыть Карту
-                        </a>
-                    </div>
-                </div>
-
-                <div class="col-span-12 lg:col-span-8 text-center lg:text-right hero-reveal">
-                    <div class="relative inline-block">
-                        <h1 class="font-syncopate text-[clamp(4rem,16vw,12rem)] font-bold leading-[0.75] tracking-tighter mb-4">
-                            КАРТА<br>
-                            <span class="gradient-text">ГОРОДА</span>
-                        </h1>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <header class="page-head wrap">
+        <h1>Карта города</h1>
+        <p>Нажмите на зону, чтобы увидеть её владельца, статус и фото района.</p>
     </header>
 
-    <section class="py-24 md:py-32 px-8">
-        <div class="max-w-7xl mx-auto">
-            <div class="glass-card p-12 mb-16 section-reveal">
-                <h2 class="font-syncopate text-3xl font-bold mb-6 text-yellow-400">О Корусанте</h2>
-                <p class="text-neutral-300 leading-relaxed">
-                    Корусант — величественная планета-город, расположенная в сердце галактики. Тысячелетиями он был политическим центром, где принимались самые важные решения. Исследуйте её секторы и найдите свой путь в этом огромном городе.
-                </p>
-            </div>
-
+    <section>
+        <div class="wrap">
             <!-- Легенда / фильтры территорий -->
-            <div id="map-anchor" class="map-legend section-reveal">
+            <div id="map-anchor" class="map-legend">
                 <span class="legend-title">Фильтр территорий:</span>
                 <label class="legend-chip"><input type="checkbox" checked data-type="gang"><span class="lg-dot" style="background:#ff5544; color:#ff5544;"></span>Банды</label>
                 <label class="legend-chip"><input type="checkbox" checked data-type="gov"><span class="lg-dot" style="background:#4da6ff; color:#4da6ff;"></span>Госструктуры</label>
-                <label class="legend-chip"><input type="checkbox" checked data-type="trade"><span class="lg-dot" style="background:#FFD700; color:#FFD700;"></span>Торговля</label>
+                <label class="legend-chip"><input type="checkbox" checked data-type="trade"><span class="lg-dot" style="background:#e3bd6a; color:#e3bd6a;"></span>Торговля</label>
                 <label class="legend-chip"><input type="checkbox" checked data-type="merc"><span class="lg-dot" style="background:#a86bff; color:#a86bff;"></span>Наёмники</label>
+                <label class="legend-chip"><input type="checkbox" checked data-type="corp"><span class="lg-dot" style="background:#5fc4c0; color:#5fc4c0;"></span>Корпорации</label>
                 <label class="legend-chip"><input type="checkbox" checked data-type="neutral"><span class="lg-dot" style="background:#8a93ad; color:#8a93ad;"></span>Нейтральные</label>
             </div>
 
-            <div class="holo-frame mb-16 section-reveal">
-                <div id="map" class="holo-map"></div>
-                <div class="holo-overlay"></div>
+            <div class="map-frame mb-16">
+                <div id="map" class="city-map"></div>
             </div>
 
-            <div class="mb-20 section-reveal">
-                <h2 class="font-syncopate text-3xl font-bold text-yellow-400 mb-12">Разведснимки зон — Сектор 1</h2>
+            <div class="mb-20">
+                <h2 class="section-title mb-12">Районы сектора 1</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <div class="recon-card" data-zone="port">
+                    <div class="zone-photo-card" data-zone="port">
                         <img src="images/port_zone.png" alt="Зона Порта">
-                        <div class="recon-overlay">
-                            <span class="recon-name">Зона Порта</span>
-                            <span class="recon-owner" data-owner-of="port"></span>
+                        <div class="zone-photo-overlay">
+                            <span class="zone-photo-name">Зона Порта</span>
+                            <span class="zone-photo-owner" data-owner-of="port"></span>
                         </div>
                     </div>
-                    <div class="recon-card" data-zone="industrial">
+                    <div class="zone-photo-card" data-zone="industrial">
                         <img src="images/industrial_zone.png" alt="Индустриальная Зона">
-                        <div class="recon-overlay">
-                            <span class="recon-name">Индустриальная Зона</span>
-                            <span class="recon-owner" data-owner-of="industrial"></span>
+                        <div class="zone-photo-overlay">
+                            <span class="zone-photo-name">Индустриальная Зона</span>
+                            <span class="zone-photo-owner" data-owner-of="industrial"></span>
                         </div>
                     </div>
-                    <div class="recon-card" data-zone="highway">
+                    <div class="zone-photo-card" data-zone="highway">
                         <img src="images/zone_port.png" alt="Магистральный Путь">
-                        <div class="recon-overlay">
-                            <span class="recon-name">Магистральный Путь</span>
-                            <span class="recon-owner" data-owner-of="highway"></span>
+                        <div class="zone-photo-overlay">
+                            <span class="zone-photo-name">Магистральный Путь</span>
+                            <span class="zone-photo-owner" data-owner-of="highway"></span>
                         </div>
                     </div>
-                    <div class="recon-card" data-zone="police">
+                    <div class="zone-photo-card" data-zone="police">
                         <img src="images/police_zone.png" alt="Полицейский Департамент">
-                        <div class="recon-overlay">
-                            <span class="recon-name">Полицейский Департамент</span>
-                            <span class="recon-owner" data-owner-of="police"></span>
+                        <div class="zone-photo-overlay">
+                            <span class="zone-photo-name">Полицейский Департамент</span>
+                            <span class="zone-photo-owner" data-owner-of="police"></span>
                         </div>
                     </div>
-                    <div class="recon-card" data-zone="bank">
+                    <div class="zone-photo-card" data-zone="bank">
                         <img src="images/bank_zone.png" alt="Центральный Банк">
-                        <div class="recon-overlay">
-                            <span class="recon-name">Центральный Банк</span>
-                            <span class="recon-owner" data-owner-of="bank"></span>
+                        <div class="zone-photo-overlay">
+                            <span class="zone-photo-name">Центральный Банк</span>
+                            <span class="zone-photo-owner" data-owner-of="bank"></span>
                         </div>
                     </div>
-                    <div class="recon-card" data-zone="free">
+                    <div class="zone-photo-card" data-zone="free">
                         <img src="images/free_sector.png" alt="Свободный Сектор">
-                        <div class="recon-overlay">
-                            <span class="recon-name">Свободный Сектор</span>
-                            <span class="recon-owner" data-owner-of="free"></span>
+                        <div class="zone-photo-overlay">
+                            <span class="zone-photo-name">Свободный Сектор</span>
+                            <span class="zone-photo-owner" data-owner-of="free"></span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="mb-16 section-reveal">
-                <h2 class="font-syncopate text-3xl font-bold text-yellow-400 mb-4">Второй Сектор</h2>
-                <p class="text-neutral-300">Промышленные районы и засекреченные зоны</p>
+            <div class="mb-16">
+                <h2 class="section-title mb-4">Второй Сектор</h2>
+                <p class="text-soft">Барахолка, таможня и терминал</p>
             </div>
 
-            <div class="holo-frame mb-16 section-reveal">
-                <div id="map2" class="holo-map"></div>
-                <div class="holo-overlay"></div>
+            <div class="map-frame mb-16">
+                <div id="map2" class="city-map"></div>
             </div>
 
-            <div class="mb-20 section-reveal">
-                <h2 class="font-syncopate text-3xl font-bold text-yellow-400 mb-12">Разведснимки зон — Сектор 2</h2>
+            <div class="mb-20">
+                <h2 class="section-title mb-12">Районы сектора 2</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <div class="recon-card" data-zone="baraholka">
+                    <div class="zone-photo-card" data-zone="baraholka">
                         <img src="images/baraholka.png" alt="Барахолка">
-                        <div class="recon-overlay">
-                            <span class="recon-name">Барахолка</span>
-                            <span class="recon-owner" data-owner-of="baraholka"></span>
+                        <div class="zone-photo-overlay">
+                            <span class="zone-photo-name">Барахолка</span>
+                            <span class="zone-photo-owner" data-owner-of="baraholka"></span>
                         </div>
                     </div>
-                    <div class="recon-card">
+                    <div class="zone-photo-card">
                         <img src="images/razvilka.png" alt="Развилка">
-                        <div class="recon-overlay">
-                            <span class="recon-name">Развилка</span>
+                        <div class="zone-photo-overlay">
+                            <span class="zone-photo-name">Развилка</span>
                         </div>
                     </div>
-                    <div class="recon-card" data-zone="customs">
+                    <div class="zone-photo-card" data-zone="customs">
                         <img src="images/customs.png" alt="Таможня">
-                        <div class="recon-overlay">
-                            <span class="recon-name">Таможня</span>
-                            <span class="recon-owner" data-owner-of="customs"></span>
+                        <div class="zone-photo-overlay">
+                            <span class="zone-photo-name">Таможня</span>
+                            <span class="zone-photo-owner" data-owner-of="customs"></span>
                         </div>
                     </div>
-                    <div class="recon-card" data-zone="terminal">
+                    <div class="zone-photo-card" data-zone="terminal">
                         <img src="images/terminal.png" alt="Терминал">
-                        <div class="recon-overlay">
-                            <span class="recon-name">Терминал</span>
-                            <span class="recon-owner" data-owner-of="terminal"></span>
+                        <div class="zone-photo-overlay">
+                            <span class="zone-photo-name">Терминал</span>
+                            <span class="zone-photo-owner" data-owner-of="terminal"></span>
                         </div>
                     </div>
                 </div>
@@ -571,15 +447,13 @@
         <div id="zp-img-wrap" class="zp-img-wrap"><img id="zp-img" src="" alt=""></div>
         <div class="zp-body">
             <div id="zp-owner" class="zp-owner"></div>
-            <h3 id="zp-name" class="zp-name font-syncopate"></h3>
+            <h3 id="zp-name" class="zp-name font-display"></h3>
             <p id="zp-desc" class="zp-desc"></p>
-            <span id="zp-status" class="zp-status font-orbitron"></span>
+            <span id="zp-status" class="zp-status font-label"></span>
         </div>
     </div>
 
-    <footer class="site-footer">
-        <div class="footer-credit">Rise of the Republic™ • Городской Ивент</div>
-    </footer>
+    <footer class="site-footer">Rise of the Republic · Городской ивент</footer>
 
     <script src="script.js"></script>
     <script src="mission.js"></script>
@@ -602,7 +476,7 @@
         };
 
         const FACTIONS = window.TerritoryService ? TerritoryService.FACTIONS : {};
-        const NEUTRAL = { name: 'Нейтральная', type: 'neutral', color: '#8a93ad', emblem: '⚪' };
+        const NEUTRAL = { name: 'Нейтральная', type: 'neutral', color: '#8a93ad', emblem: '—' };
 
         // ── Карты ──
         const map = L.map('map', { crs: L.CRS.Simple, minZoom: -1, maxZoom: 2 });
@@ -624,8 +498,7 @@
             html: `<div style="position:relative; width:32px; height:32px;">
                 <div class="spawn-ring"></div>
                 <div class="spawn-ring"></div>
-                <div class="spawn-ring"></div>
-                <div class="spawn-dot">★</div>
+                <div class="spawn-dot"></div>
             </div>`,
             className: '',
             iconSize: [32, 32],
@@ -633,7 +506,7 @@
         });
         L.marker([440, 650], { icon: spawnIcon })
             .addTo(map)
-            .bindTooltip('★ ТОЧКА СПАВНА', {
+            .bindTooltip('Точка спавна', {
                 permanent: true,
                 direction: 'top',
                 className: 'spawn-tooltip'
@@ -651,7 +524,7 @@
         };
         const emblemIcon = (f) => L.divIcon({
             className: 'zone-emblem',
-            html: `<div class="ze-badge" style="border-color:${f.color}; box-shadow:0 0 12px ${f.color};">${f.emblem}</div>`,
+            html: `<div class="ze-badge" style="border-color:${f.color};">${f.icon ? `<img src="${f.icon}" alt="">` : f.emblem}</div>`,
             iconSize: [34, 34],
             iconAnchor: [17, 40]
         });
@@ -699,13 +572,13 @@
             } else {
                 zpImgWrap.style.display = 'none';
             }
-            zpOwner.textContent = `${f.emblem} ${f.name}`;
+            zpOwner.textContent = `${f.name}`;
             zpOwner.style.color = f.color;
             zpName.textContent = t.name || id;
             zpDesc.textContent = z.desc;
             const contested = t.status === 'contested';
-            zpStatus.textContent = contested ? '⚠ Оспаривается' : '● Контролируется';
-            zpStatus.className = 'zp-status font-orbitron ' + (contested ? 'contested' : 'controlled');
+            zpStatus.textContent = contested ? 'Оспаривается' : 'Контролируется';
+            zpStatus.className = 'zp-status font-label ' + (contested ? 'contested' : 'controlled');
         }
 
         function openPanel(id) {
@@ -719,8 +592,8 @@
             openZoneId = null;
         });
 
-        // клик по развед-карточке тоже открывает панель
-        document.querySelectorAll('.recon-card[data-zone]').forEach((card) => {
+        // клик по карточке района тоже открывает панель
+        document.querySelectorAll('.zone-photo-card[data-zone]').forEach((card) => {
             card.addEventListener('click', () => openPanel(card.dataset.zone));
         });
 
@@ -758,9 +631,8 @@
                 const el = poly.getElement();
                 if (el) {
                     el.classList.toggle('zone-contested', t.status === 'contested');
-                    el.style.filter = `drop-shadow(0 0 7px ${f.color})`;
                 }
-                poly.setTooltipContent(`${f.emblem} ${t.name}${t.status === 'contested' ? ' ⚠' : ''}`);
+                poly.setTooltipContent(`${t.name}${t.status === 'contested' ? ' (спорная)' : ''}`);
                 const tip = poly.getTooltip();
                 const tipEl = tip && tip.getElement();
                 if (tipEl) tipEl.style.borderColor = f.color;
@@ -770,7 +642,7 @@
                 const t = data[span.dataset.ownerOf];
                 if (!t) return;
                 const f = factionOf(t);
-                span.textContent = `${f.emblem} ${f.name}${t.status === 'contested' ? ' · оспаривается' : ''}`;
+                span.textContent = `${f.name}${t.status === 'contested' ? ' · оспаривается' : ''}`;
                 span.style.color = f.color;
             });
             applyFilters();

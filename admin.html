@@ -8,20 +8,19 @@
   <!-- Firebase (compat SDK для ванильного JS без сборки) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Space Grotesk', sans-serif; background:#0A0A1A; color:#f8fafc; }
-    .font-orbitron { font-family: 'Orbitron', sans-serif; }
-    .glass { background: rgba(255,255,255,0.04); border:1px solid rgba(255,215,0,0.15); border-radius:14px; }
-    .gradient { background: linear-gradient(90deg, #FFD700, #FF8C00); }
-    .gold { color:#FFD700; }
+    body { font-family: 'Golos Text', sans-serif; background:#0b0e1c; color:#f8fafc; }
+    .font-label { font-family: inherit; }
+    .glass { background: rgba(255,255,255,0.04); border:1px solid rgba(227, 189, 106,0.15); border-radius:14px; }
+    .gradient { background: linear-gradient(90deg, #e3bd6a, #e3bd6a); }
+    .gold { color:#e3bd6a; }
   </style>
 </head>
 <body class="min-h-screen py-12">
   <!-- Security Overlay -->
-  <div id="security-overlay" class="fixed inset-0 z-50 bg-[#0A0A1A] flex items-center justify-center transition-opacity duration-500">
+  <div id="security-overlay" class="fixed inset-0 z-50 bg-[#0b0e1c] flex items-center justify-center transition-opacity duration-500">
     <div class="glass p-8 max-w-md w-full space-y-6 text-center shadow-2xl border border-yellow-500/20">
-        <div class="gold text-6xl mb-4 animate-pulse">🔒</div>
         <h2 class="text-2xl font-bold uppercase tracking-widest gold">Доступ запрещен</h2>
         <p class="text-slate-400 text-sm">В системе активен протокол динамической защиты. Введите код безопасности из консоли (F12).</p>
         <form id="security-form" class="space-y-4">
@@ -39,7 +38,7 @@
         <p class="text-slate-400 text-sm mt-2">Создавайте миссии и подтверждайте выполнение. Изменения синхронизируются для всех игроков через Firebase.</p>
       </div>
       <div class="flex items-center gap-3 flex-wrap">
-        <span id="conn-state" class="font-orbitron text-[10px] tracking-[0.2em] px-3 py-2 border border-white/20 rounded-md text-slate-400">СВЯЗЬ...</span>
+        <span id="conn-state" class="font-label text-[10px] tracking-[0.2em] px-3 py-2 border border-white/20 rounded-md text-slate-400">СВЯЗЬ...</span>
         <button id="reset-missions" class="px-4 py-2 text-sm font-semibold text-black gradient rounded-md shadow-lg">Сброс настроек</button>
         <a href="quests.html" class="px-4 py-2 text-sm font-semibold border border-white/20 rounded-md hover:border-yellow-400 transition">Доска миссий</a>
       </div>
@@ -48,32 +47,31 @@
     <!-- Контроль миссий (GM) -->
     <section id="mission-control" class="glass p-6 shadow-xl border-l-4 border-yellow-400/60 space-y-6">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <h2 class="text-xl font-semibold flex items-center gap-2">
-          <span class="gold">🎯</span> Контроль миссий
+        <h2 class="text-xl font-semibold flex items-center gap-2"> Контроль миссий
         </h2>
-        <span id="mission-stats" class="font-orbitron text-[10px] tracking-[0.15em] text-slate-400"></span>
+        <span id="mission-stats" class="font-label text-[10px] tracking-[0.15em] text-slate-400"></span>
       </div>
 
       <input id="player-filter" type="search" placeholder="Фильтр по Game ID или названию миссии..."
              class="w-full bg-black/40 border border-white/10 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-yellow-400 transition">
 
       <div>
-        <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-yellow-400 mb-3 flex items-center gap-2">
-          ⏳ На проверке <span id="pending-count" class="font-orbitron text-xs bg-yellow-500/15 gold px-2 py-0.5 rounded">0</span>
+        <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-gold mb-3 flex items-center gap-2">
+          На проверке <span id="pending-count" class="font-label text-xs bg-yellow-500/15 gold px-2 py-0.5 rounded">0</span>
         </h3>
         <div id="pending-list" class="space-y-3"></div>
       </div>
 
       <div>
         <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-red-400 mb-3 flex items-center gap-2">
-          ⚔ В работе <span id="active-count" class="font-orbitron text-xs bg-red-500/15 text-red-300 px-2 py-0.5 rounded">0</span>
+          В работе <span id="active-count" class="font-label text-xs bg-red-500/15 text-red-300 px-2 py-0.5 rounded">0</span>
         </h3>
         <div id="active-list" class="space-y-3"></div>
       </div>
 
       <div>
         <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400 mb-3 flex items-center gap-2">
-          ✅ Выполненные <span id="done-count" class="font-orbitron text-xs bg-emerald-500/15 text-emerald-300 px-2 py-0.5 rounded">0</span>
+          Выполненные <span id="done-count" class="font-label text-xs bg-emerald-500/15 text-emerald-300 px-2 py-0.5 rounded">0</span>
         </h3>
         <div id="done-list" class="space-y-3"></div>
       </div>
@@ -82,8 +80,7 @@
     <!-- Территории города -->
     <section class="glass p-6 shadow-xl">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-xl font-semibold flex items-center gap-2">
-          <span class="gold">🗺️</span> Территории города
+        <h2 class="text-xl font-semibold flex items-center gap-2"> Территории города
         </h2>
         <p class="text-xs text-slate-400">Смена владельца мгновенно перекрашивает карту у всех игроков</p>
       </div>
@@ -126,8 +123,7 @@
     <!-- Системные логи -->
     <section class="glass p-6 shadow-xl border-t-4 border-yellow-500/20">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-xl font-semibold flex items-center gap-2">
-           <span class="gold">📜</span> Системные Логи
+        <h2 class="text-xl font-semibold flex items-center gap-2"> Системные Логи
         </h2>
         <button id="clear-logs" class="text-xs text-red-400 hover:text-red-300 transition uppercase tracking-wider">Очистить логи</button>
       </div>
@@ -155,8 +151,8 @@
         const code = passPool[Math.floor(Math.random() * passPool.length)];
 
         console.clear();
-        console.log('%c 🛡️ SYSTEM SECURITY PROTOCOL 🛡️ ', 'background: #FFD700; color: #000; font-size: 20px; padding: 10px; border-radius: 4px; font-weight: bold;');
-        console.log(`%c ACCESS PASSWORD: ${code}`, 'color: #FFD700; font-size: 24px; font-weight: bold; margin-top: 10px; border: 2px dashed #FFD700; padding: 5px 15px;');
+        console.log('%c 🛡️ SYSTEM SECURITY PROTOCOL 🛡️ ', 'background: #e3bd6a; color: #000; font-size: 20px; padding: 10px; border-radius: 4px; font-weight: bold;');
+        console.log(`%c ACCESS PASSWORD: ${code}`, 'color: #e3bd6a; font-size: 24px; font-weight: bold; margin-top: 10px; border: 2px dashed #e3bd6a; padding: 5px 15px;');
         console.log('%c Введите этот пароль для доступа к панели управления.', 'color: #94a3b8; margin-top: 5px; font-style: italic;');
 
         form.addEventListener('submit', (e) => {
@@ -246,12 +242,12 @@
       const statusColor = (m) => ({
         available: 'text-emerald-400',
         locked: 'text-red-400',
-        pending: 'text-yellow-400',
+        pending: 'text-gold',
         completed: 'text-slate-400'
       }[m.status] || 'text-slate-400');
 
       // ── Пульт контроля миссий ──
-      const playerChip = (m) => `<span class="font-orbitron gold">${esc(m.lockedBy || '—')}</span>`;
+      const playerChip = (m) => `<span class="font-label gold">${esc(m.lockedBy || '—')}</span>`;
       const emptyMsg = (text) => `<p class="text-slate-600 italic text-sm py-2">${text}</p>`;
 
       const renderControl = () => {
@@ -288,7 +284,7 @@
             <div class="px-4 py-3 bg-black/30 border ${expired ? 'border-amber-500/50' : 'border-white/10'} rounded-md flex flex-col md:flex-row md:items-center justify-between gap-2">
               <div>
                 <h4 class="text-lg font-semibold">${esc(m.title)}</h4>
-                <p class="text-xs text-slate-400">Игрок: ${playerChip(m)} · взята ${fmtAgo(m.lockedAt)}${expired ? ' <span class="text-amber-400 font-bold">· ⚠ ПРОСРОЧЕНО</span>' : ''}</p>
+                <p class="text-xs text-slate-400">Игрок: ${playerChip(m)} · взята ${fmtAgo(m.lockedAt)}${expired ? ' <span class="text-amber-400 font-bold">· ПРОСРОЧЕНО</span>' : ''}</p>
               </div>
               <div class="flex gap-2 shrink-0">
                 <button data-force-complete="${esc(m.id)}" class="px-3 py-2 text-sm border border-emerald-500/60 text-emerald-300 rounded-md hover:bg-emerald-500/10 transition">✓ Засчитать</button>
@@ -324,7 +320,7 @@
               <p class="text-xs uppercase tracking-[0.25em] gold">${esc(mission.difficulty)}</p>
               <h3 class="text-lg font-semibold">${esc(mission.title)}</h3>
               <p class="text-sm text-slate-400">${esc(mission.summary)}</p>
-              <p class="text-xs text-slate-500 mt-1">Награда: <span class="font-orbitron">${esc(mission.reward)}</span></p>
+              <p class="text-xs text-slate-500 mt-1">Награда: <span class="font-label">${esc(mission.reward)}</span></p>
               <p class="text-xs mt-1 ${statusColor(mission)}">Статус: ${statusText(mission)}${mission.lockedBy ? ` (кем: ${esc(mission.lockedBy)})` : ''}</p>
             </div>
             <div class="flex gap-2 flex-wrap">
@@ -457,17 +453,17 @@
 
         const renderTerritories = (data) => {
           terrEl.innerHTML = Object.entries(data).map(([id, t]) => {
-            const f = F[t.owner] || { name: t.owner, color: '#8a93ad', emblem: '⚪' };
+            const f = F[t.owner] || { name: t.owner, color: '#8a93ad' };
             const opts = Object.entries(F).map(([fid, fx]) =>
-              `<option value="${fid}" ${t.owner === fid ? 'selected' : ''}>${fx.emblem} ${fx.name}</option>`
+              `<option value="${fid}" ${t.owner === fid ? 'selected' : ''}>${fx.name}</option>`
             ).join('');
             return `
               <div class="px-4 py-3 bg-black/30 border border-white/10 rounded-md">
                 <p class="text-sm font-semibold mb-2 flex items-center justify-between">
                   <span>${esc(t.name)}</span>
-                  <span class="font-orbitron text-[9px] tracking-[0.2em] text-slate-500">КАРТА ${t.map}</span>
+                  <span class="font-label text-[9px] tracking-[0.2em] text-slate-500">КАРТА ${t.map}</span>
                 </p>
-                <p class="text-xs mb-2" style="color:${f.color}">${f.emblem} ${esc(f.name)} · ${t.status === 'contested' ? '⚠ оспаривается' : 'контролируется'}</p>
+                <p class="text-xs mb-2" style="color:${f.color}">${esc(f.name)} · ${t.status === 'contested' ? 'оспаривается' : 'контролируется'}</p>
                 <div class="flex gap-2 flex-wrap">
                   <select data-terr-owner="${id}" class="flex-1 min-w-[140px] bg-black/40 border border-white/10 rounded-md px-2 py-2 text-sm">${opts}</select>
                   <select data-terr-status="${id}" class="bg-black/40 border border-white/10 rounded-md px-2 py-2 text-sm">
@@ -500,13 +496,13 @@
 
       MissionService.onConnectionChange((conn) => {
         const map = {
-          online: ['● LIVE', 'border-emerald-500/50 text-emerald-400'],
-          local: ['● LOCAL', 'border-amber-500/50 text-amber-400'],
-          offline: ['● OFFLINE', 'border-red-500/50 text-red-400']
+          online: ['LIVE', 'border-emerald-500/50 text-emerald-400'],
+          local: ['LOCAL', 'border-amber-500/50 text-amber-400'],
+          offline: ['OFFLINE', 'border-red-500/50 text-red-400']
         };
         const [label, classes] = map[conn] || ['СВЯЗЬ...', 'border-white/20 text-slate-400'];
         connEl.textContent = label;
-        connEl.className = 'font-orbitron text-[10px] tracking-[0.2em] px-3 py-2 border rounded-md ' + classes;
+        connEl.className = 'font-label text-[10px] tracking-[0.2em] px-3 py-2 border rounded-md ' + classes;
       });
     })();
   </script>

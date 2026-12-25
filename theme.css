@@ -1,19 +1,21 @@
 /* ============================================================
-   Coruscant Theme — Rise of the Republic
-   Общий стиль для всех страниц: золото + янтарь на тёмно-синем,
-   звёздное небо, сканлайны, трафик спидеров,
-   навигация с мобильным меню.
-   Декор-элементы (.scanlines, .speeder-traffic,
-   #starfield, мобильное меню) автоматически создаёт theme.js.
+   Общий стиль сайта — Rise of the Republic
+   Тёмно-синее ночное небо, приглушённое золото, спокойные карточки.
+   Звёзды, метеоры, появление блоков и мобильное меню — в theme.js.
    ============================================================ */
 
 :root {
-    --bg-dark: #0A0A1A;
-    --gold: #FFD700;
-    --amber: #FF8C00;
-    --green: #00ff88;
-    --red: #ff3860;
-    --text-main: #ffffff;
+    --bg-dark: #0b0e1c;
+    --surface: #131728;
+    --surface-hover: #191e33;
+    --line: #2a3048;
+    --gold: #e3bd6a;
+    --amber: #d9914a;
+    --green: #6fc79a;
+    --red: #e0656f;
+    --text-main: #eceef5;
+    --text-soft: #b4bacd;
+    --text-dim: #8a91a8;
     --nav-h: 64px;
 }
 
@@ -22,131 +24,31 @@
 html.lenis, html.lenis body { height: auto; }
 
 body {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Golos Text', system-ui, sans-serif;
     background-color: var(--bg-dark);
     color: var(--text-main);
     overflow-x: hidden;
-    line-height: 1.4;
+    line-height: 1.5;
     padding-top: var(--nav-h);
 }
 
-.font-syncopate { font-family: 'Syncopate', sans-serif; }
-.font-orbitron { font-family: 'Orbitron', sans-serif; }
+.font-display { font-family: 'Oswald', 'Arial Narrow', sans-serif; }
+.font-label { font-variant-numeric: tabular-nums; }
 
-.gradient-text {
-    background: linear-gradient(90deg, var(--gold), var(--amber));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
+.text-gold { color: var(--gold); }
+.text-soft { color: var(--text-soft); }
 
-.glow-text {
-    text-shadow: 0 0 20px rgba(255, 215, 0, 0.5), 0 0 40px rgba(255, 140, 0, 0.3);
-}
+/* ── Звёздное небо (canvas рисует theme.js) ───────────────── */
+html { scroll-behavior: smooth; }
 
-.hud-line {
-    height: 1px;
-    background: linear-gradient(90deg, var(--gold), transparent);
-}
-
-/* совместимость со старым классом логотипа */
-.animated-gradient {
-    background: linear-gradient(90deg, #FFD700, #FF8C00, #FFC72C, #FF8C00, #FFD700);
-    background-size: 300% 100%;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    animation: gradientShift 8s ease infinite;
-    font-family: 'Syncopate', sans-serif;
-    font-weight: bold;
-    letter-spacing: -0.02em;
-}
-
-@keyframes gradientShift {
-    0% { background-position: 0% center; }
-    50% { background-position: 100% center; }
-    100% { background-position: 0% center; }
-}
-
-/* ── Звёздное небо (canvas создаёт theme.js) ──────────────── */
-#starfield {
+#starfield, #skyfx {
     position: fixed;
     inset: 0;
-    z-index: -3;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
     display: block;
     pointer-events: none;
-}
-
-/* ── Трафик спидеров (световые потоки Корусанта) ──────────── */
-.speeder-traffic {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    overflow: hidden;
-}
-
-.speeder {
-    position: absolute;
-    left: 0;
-    height: 2px;
-    border-radius: 2px;
-    opacity: 0.45;
-    background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.7) 60%, #fff);
-    animation: speederFly linear infinite;
-}
-
-.speeder.rtl {
-    background: linear-gradient(270deg, transparent, rgba(255, 99, 71, 0.6) 60%, #fff);
-    animation-name: speederFlyBack;
-}
-
-.speeder.s1 { top: 16%; width: 110px; animation-duration: 7s; }
-.speeder.s2 { top: 24%; width: 70px;  animation-duration: 11s; animation-delay: 3s;   opacity: 0.32; }
-.speeder.s3 { top: 36%; width: 90px;  animation-duration: 9s;  animation-delay: 6s;   opacity: 0.4; }
-.speeder.s4 { top: 58%; width: 120px; animation-duration: 6.5s; animation-delay: 1.5s; opacity: 0.3; }
-.speeder.s5 { top: 70%; width: 80px;  animation-duration: 12s; animation-delay: 5s;   opacity: 0.25; }
-.speeder.s6 { top: 46%; width: 60px;  animation-duration: 14s; animation-delay: 8s;   opacity: 0.3; }
-
-@keyframes speederFly {
-    from { transform: translateX(-15vw); }
-    to   { transform: translateX(115vw); }
-}
-
-@keyframes speederFlyBack {
-    from { transform: translateX(115vw); }
-    to   { transform: translateX(-15vw); }
-}
-
-/* ── Сканлайны (CRT/голограмма) ───────────────────────────── */
-.scanlines {
-    position: fixed;
-    inset: 0;
-    z-index: 80;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-        0deg,
-        rgba(255, 215, 0, 0.02) 0px,
-        rgba(255, 215, 0, 0.02) 1px,
-        transparent 1px,
-        transparent 3px
-    );
-}
-
-.scan-beam {
-    position: fixed;
-    left: 0; right: 0;
-    top: -20%;
-    height: 90px;
-    z-index: 80;
-    pointer-events: none;
-    background: linear-gradient(180deg, transparent, rgba(255, 215, 0, 0.05), transparent);
-    animation: scanMove 10s linear infinite;
-}
-
-@keyframes scanMove {
-    from { top: -20%; }
-    to { top: 115%; }
 }
 
 /* ── Навигация ────────────────────────────────────────────── */
@@ -159,13 +61,12 @@ body {
     display: flex;
     align-items: center;
     padding: 0 1.5rem;
-    border-bottom: 1px solid rgba(255, 215, 0, 0.15);
-    backdrop-filter: blur(18px);
-    background: rgba(10, 10, 26, 0.78);
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-dark);
 }
 
 .nav-inner {
-    max-width: 80rem;
+    max-width: 72rem;
     margin: 0 auto;
     width: 100%;
     display: flex;
@@ -174,74 +75,46 @@ body {
 }
 
 .logo {
-    font-family: 'Syncopate', sans-serif;
-    font-weight: 700;
-    font-size: 1rem;
-    color: var(--gold);
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: 1.2rem;
+    color: var(--text-main);
     text-decoration: none;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
     white-space: nowrap;
 }
 
-.logo-mark {
-    display: inline-block;
-    margin-right: 0.6rem;
-    font-size: 1.3rem;
-    text-shadow: 0 0 14px rgba(255, 215, 0, 0.7);
-    animation: logoSpin 14s linear infinite;
-}
-
-@keyframes logoSpin { to { transform: rotate(360deg); } }
-
-.nav-links { display: flex; gap: 2.2rem; }
+.nav-links { display: flex; gap: 2rem; }
 
 .nav-link {
-    position: relative;
-    color: rgba(255, 255, 255, 0.65);
+    color: var(--text-soft);
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     padding: 0.4rem 0;
-    transition: color 0.3s ease;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s ease;
 }
 
-.nav-link::after {
-    content: '';
-    position: absolute;
-    left: 0; right: 0; bottom: -3px;
-    height: 2px;
-    background: linear-gradient(90deg, var(--gold), var(--amber));
-    box-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.3s ease;
-}
-
-.nav-link:hover { color: var(--gold); }
-.nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
-.nav-link.active { color: var(--gold); font-weight: 600; }
+.nav-link:hover { color: var(--text-main); }
+.nav-link.active { color: var(--gold); border-bottom-color: var(--gold); }
 
 .menu-toggle {
     display: none;
     flex-direction: column;
     justify-content: center;
     gap: 5px;
-    width: 42px;
-    height: 42px;
-    padding: 0 10px;
+    width: 44px;
+    height: 44px;
+    padding: 0 11px;
     background: none;
-    border: 1px solid rgba(255, 215, 0, 0.35);
-    border-radius: 2px;
+    border: 0;
     cursor: pointer;
 }
 
 .menu-toggle span {
-    width: 20px;
+    width: 22px;
     height: 2px;
-    background: var(--gold);
-    transition: transform 0.3s ease, opacity 0.3s ease;
+    background: var(--text-main);
+    transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
 .menu-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
@@ -253,28 +126,26 @@ body {
     top: var(--nav-h);
     left: 0; right: 0;
     z-index: 55;
-    background: rgba(10, 10, 26, 0.97);
-    border-bottom: 1px solid rgba(255, 215, 0, 0.15);
-    backdrop-filter: blur(18px);
+    background: var(--bg-dark);
+    border-bottom: 1px solid var(--line);
     display: flex;
     flex-direction: column;
-    padding: 0.5rem 1.5rem 1.25rem;
+    padding: 0.5rem 1.5rem 1rem;
     transform: translateY(-130%);
-    transition: transform 0.35s cubic-bezier(0.19, 1, 0.22, 1);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0.25s;
 }
 
-.mobile-menu.open { transform: translateY(0); }
+.mobile-menu.open { transform: translateY(0); visibility: visible; }
 
 .mobile-menu a {
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--text-soft);
     text-decoration: none;
-    padding: 0.9rem 0.25rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    text-transform: uppercase;
-    font-size: 0.85rem;
-    letter-spacing: 0.12em;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--line);
 }
 
+.mobile-menu a:last-child { border-bottom: 0; }
 .mobile-menu a.active { color: var(--gold); }
 
 @media (max-width: 767px) {
@@ -282,76 +153,142 @@ body {
     .menu-toggle { display: flex; }
 }
 
-/* ── Карточки (голографический стиль) ─────────────────────── */
-@keyframes holoFlicker {
-    0%, 100% { border-color: rgba(255, 215, 0, 0.16); }
-    46% { border-color: rgba(255, 215, 0, 0.28); }
-    48% { border-color: rgba(255, 215, 0, 0.1); }
-    50% { border-color: rgba(255, 215, 0, 0.3); }
-    54% { border-color: rgba(255, 215, 0, 0.2); }
+/* ── Каркас страниц ───────────────────────────────────────── */
+.wrap {
+    width: 100%;
+    max-width: 75rem;
+    margin: 0 auto;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
 }
 
-.glass-card {
-    background: rgba(14, 14, 32, 0.6);
-    backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 215, 0, 0.16);
-    border-radius: 3px;
-    transition: all 0.6s cubic-bezier(0.19, 1, 0.22, 1);
-    animation: holoFlicker 4s infinite;
+.page-head { padding-top: 5rem; padding-bottom: 3rem; }
+
+.page-head h1 {
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: clamp(2.5rem, 7vw, 4.5rem);
+    font-weight: 600;
+    line-height: 1.1;
+    margin-bottom: 1rem;
 }
 
-.glass-card:hover {
-    border-color: var(--gold);
-    background: rgba(18, 18, 40, 0.8);
-    box-shadow: 0 20px 40px rgba(255, 215, 0, 0.1);
+.page-head p {
+    max-width: 38rem;
+    font-size: 1.1rem;
+    color: var(--text-soft);
 }
 
-/* ── Reveal-анимации (GSAP подхватывает классы) ───────────── */
-.section-reveal {
-    opacity: 0;
-    transform: translateY(30px);
+.section-title {
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.button {
+    display: inline-block;
+    padding: 0.85rem 1.6rem;
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    background: var(--gold);
+    color: #17130a;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.button:hover { background: #f0cf85; border-color: #f0cf85; }
+
+.button-plain { background: transparent; border-color: #4a5270; color: var(--text-main); }
+.button-plain:hover { background: var(--surface-hover); border-color: #6b7495; }
+
+/* ── Карточки ─────────────────────────────────────────────── */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
 }
 
 /* ── Футер ────────────────────────────────────────────────── */
 .site-footer {
-    position: fixed;
-    left: 50%;
-    bottom: 24px;
-    transform: translateX(-50%);
-    z-index: 1200;
+    margin-top: 5rem;
+    padding: 2rem 1.5rem;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.875rem;
+}
+
+img, svg { user-select: none; }
+
+/* ── Анимации ─────────────────────────────────────────────── */
+@property --angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+@keyframes flow { to { background-position: 300% 0; } }
+@keyframes spin { to { --angle: 360deg; } }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes glint { 50% { color: color-mix(in srgb, var(--c) 45%, #fff); filter: drop-shadow(0 0 10px var(--c)); } }
+
+/* переливающиеся заголовки; первый и последний цвет совпадают — цикл без шва */
+.logo, .hero h1, .page-head h1, .section-title {
+    width: fit-content;
+    padding-bottom: 0.1em;
+    background: linear-gradient(90deg, #f3d58f, #f0a27c, #d99be0, #94b4ff, #8fdcd6, #f3d58f) 0 0 / 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: flow 16s linear infinite;
+}
+
+/* логотип маленький — перелив быстрее, чтобы был заметен */
+.logo { padding-bottom: 0; animation-duration: 8s; }
+
+.button:not(.button-plain) {
+    background: linear-gradient(90deg, #e3bd6a, #f6dc9c, #eda878, #e3bd6a) 0 0 / 300% 100%;
+    animation: flow 9s linear infinite;
+}
+.button { transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+.button:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(227, 189, 106, 0.22); }
+
+/* бегущий перелив по рамке; у фракций и корпораций — своего цвета (--c) */
+.card, .shimmer { position: relative; }
+.card::after, .shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 1.5px;
+    border-radius: inherit;
     pointer-events: none;
+    background: conic-gradient(from var(--angle), transparent 0 55%, var(--c, #94b4ff) 70%, #fff3d6 78%, var(--c, #e3bd6a) 86%, transparent);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0.5;
+    transition: opacity 0.3s ease;
+    animation: spin 7s linear infinite;
 }
+.card:hover::after, .shimmer:hover::after { opacity: 1; }
 
-.footer-credit {
-    display: inline-block;
-    color: rgba(255, 215, 0, 0.65);
-    font-size: 12px;
-    padding: 8px 16px;
-    border: 1px solid rgba(255, 215, 0, 0.25);
-    border-radius: 4px;
-    background: rgba(10, 10, 26, 0.85);
-    backdrop-filter: blur(10px);
-    letter-spacing: 1px;
-    font-weight: 500;
-}
+.card { transition: transform 0.35s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.35s ease; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 14px 40px color-mix(in srgb, var(--c, #94b4ff) 16%, transparent); }
+.card > img { transition: transform 0.6s ease; }
+.card:hover > img { transform: scale(1.05); }
 
-/* ── Прочее ───────────────────────────────────────────────── */
-h1, h2, h3, h4, h5, h6, p, span, a, div {
-    user-select: none;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-}
+.icon { color: var(--c, var(--gold)); animation: glint 4s ease-in-out infinite; }
 
-img, svg {
-    pointer-events: none;
-    user-select: none;
-}
+/* вне экрана анимации стоят на паузе */
+.off, .off::before, .off::after, .off * { animation-play-state: paused !important; }
 
-@media (hover: none) {
-    .glass-card:hover { transform: none; }
-}
+.reveal { opacity: 0; }
+.rise { animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
 
 @media (prefers-reduced-motion: reduce) {
-    .speeder, .scan-beam, .logo-mark { animation: none; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    html { scroll-behavior: auto; }
 }

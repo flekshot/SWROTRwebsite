@@ -1,6 +1,6 @@
 // Загрузка страницы
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('Сайт ODYSSEY загружен');
+    console.log('Сайт загружен');
     // Обработка миниатюр в карточках: показать плейсхолдер при ошибке загрузки
     document.querySelectorAll('.card-image').forEach(wrapper => {
         const img = wrapper.querySelector('img.card-thumb');

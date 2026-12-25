@@ -1,176 +1,176 @@
 /* ============================================================
-   Coruscant Theme JS — Rise of the Republic
-   Подключать в конце <body> ПОСЛЕ gsap/lenis (если они есть).
-   Автоматически добавляет на страницу:
-     • звёздное небо (#starfield, canvas)
-     • сканлайны (.scanlines + .scan-beam)
-     • трафик спидеров (.speeder-traffic)
-     • мобильное hamburger-меню (из .site-nav .nav-links)
-     • подсветку активного пункта меню по URL
-     • плавный скролл Lenis + reveal-анимации GSAP
-   Все блоки с проверками — если элемент уже есть на странице,
-   повторно он не создаётся.
+   Общий скрипт темы — Rise of the Republic
+   Подключать в конце <body>.
+     • звёздное небо (#starfield), мерцание ярких звёзд и метеоры (#skyfx)
+     • появление блоков при прокрутке
+     • мобильное меню (из .site-nav .nav-links)
+     • подсветка активного пункта меню по URL
    ============================================================ */
 (function () {
     'use strict';
 
     const body = document.body;
 
-    const inject = (html) => {
-        const tpl = document.createElement('template');
-        tpl.innerHTML = html.trim();
-        const node = tpl.content.firstChild;
-        body.appendChild(node);
-        return node;
+    // ── Звёздное небо ──────────────────────────────────────────
+    // Мелкие звёзды рисуются один раз; яркие мерцают на отдельном слое.
+    const canvas = document.createElement('canvas');
+    canvas.id = 'starfield';
+    canvas.setAttribute('aria-hidden', 'true');
+    const fx = canvas.cloneNode();
+    fx.id = 'skyfx';
+    body.prepend(canvas, fx);
+    const ctx = canvas.getContext('2d');
+    const fxCtx = fx.getContext('2d');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let bright = [];
+
+    // белый, холодный голубой и тёплый — чтобы небо не было одноцветным
+    const STAR_COLORS = ['#ffffff', '#ffffff', '#c9d8ff', '#a9c0ff', '#ffe3b0'];
+
+    // генератор с постоянным зерном: узор звёзд одинаков на всех страницах
+    const seeded = (seed) => () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
     };
 
-    // ── Звёздное небо ──────────────────────────────────────────
-    let canvas = document.getElementById('starfield');
-    if (!canvas) {
-        canvas = document.createElement('canvas');
-        canvas.id = 'starfield';
-        body.prepend(canvas);
-    }
-    if (!canvas.dataset.animated) {
-        canvas.dataset.animated = '1';
-        const ctx = canvas.getContext('2d');
-        let stars = [];
+    const drawSky = () => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const dpr = window.devicePixelRatio || 1;
+        // учёт плотности пикселей — без него звёзды мылятся на HiDPI
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        fx.width = canvas.width;
+        fx.height = canvas.height;
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        bright = [];
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const resize = () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            const count = Math.min(340, Math.floor(canvas.width * canvas.height / 4500));
-            stars = Array.from({ length: count }, () => ({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height,
-                r: Math.random() * 1.3 + 0.3,
-                base: 0.25 + Math.random() * 0.65,
-                speed: 0.4 + Math.random() * 1.4,
-                phase: Math.random() * Math.PI * 2
-            }));
-        };
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#0b0e1c');
+        sky.addColorStop(1, '#171b38');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
 
-        const tick = (t) => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (const s of stars) {
-                ctx.globalAlpha = s.base * (0.55 + 0.45 * Math.sin(t / 1000 * s.speed + s.phase));
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath();
-                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                ctx.fill();
+        const rnd = seeded(2026);
+        const count = Math.min(420, Math.round(w * h / 5000));
+        for (let i = 0; i < count; i++) {
+            const x = rnd() * w;
+            const y = rnd() * h;
+            const size = rnd();
+            const alpha = 0.6 + rnd() * 0.4;
+            const color = STAR_COLORS[Math.floor(rnd() * STAR_COLORS.length)];
+            if (size > 0.9) {
+                bright.push({ x, y, color, phase: rnd() * Math.PI * 2, speed: 0.5 + rnd() });
+                continue;
             }
-            ctx.globalAlpha = 1;
-            requestAnimationFrame(tick);
-        };
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, 0.6 + size * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        if (calm) drawFx(0);
+    };
 
-        window.addEventListener('resize', resize);
-        resize();
-        requestAnimationFrame(tick);
+    // ── Мерцание и метеоры ─────────────────────────────────────
+    let meteor = null;
+    let nextMeteor = 3000;
+
+    const drawFx = (t) => {
+        fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (const s of bright) {
+            fxCtx.globalAlpha = calm ? 1 : 0.7 + 0.3 * Math.sin(t / 1000 * s.speed + s.phase);
+            fxCtx.fillStyle = s.color;
+            fxCtx.beginPath();
+            fxCtx.arc(s.x, s.y, 1.5, 0, Math.PI * 2);
+            fxCtx.fill();
+        }
+        if (calm) return;
+
+        if (!meteor && t > nextMeteor) {
+            meteor = { start: t, x: Math.random() * window.innerWidth * 0.7, y: Math.random() * window.innerHeight * 0.4 };
+        }
+        if (meteor) {
+            const p = (t - meteor.start) / 900;
+            if (p >= 1) {
+                meteor = null;
+                nextMeteor = t + 6000 + Math.random() * 8000;
+            } else {
+                const x = meteor.x + p * 420;
+                const y = meteor.y + p * 190;
+                const tail = fxCtx.createLinearGradient(x, y, x - 130, y - 59);
+                tail.addColorStop(0, '#ffffff');
+                tail.addColorStop(0.3, '#a9c0ff');
+                tail.addColorStop(1, 'rgba(217, 155, 224, 0)');
+                fxCtx.globalAlpha = Math.sin(p * Math.PI);
+                fxCtx.strokeStyle = tail;
+                fxCtx.lineWidth = 1.6;
+                fxCtx.beginPath();
+                fxCtx.moveTo(x, y);
+                fxCtx.lineTo(x - 130, y - 59);
+                fxCtx.stroke();
+            }
+        }
+    };
+
+    window.addEventListener('resize', drawSky);
+    drawSky();
+    if (!calm) {
+        const loop = (t) => { drawFx(t); requestAnimationFrame(loop); };
+        requestAnimationFrame(loop);
     }
 
-    // ── Сканлайны ──────────────────────────────────────────────
-    if (!document.querySelector('.scanlines')) inject('<div class="scanlines"></div>');
-    if (!document.querySelector('.scan-beam')) inject('<div class="scan-beam"></div>');
-
-    // ── Трафик спидеров ────────────────────────────────────────
-    if (!document.querySelector('.speeder-traffic')) {
-        inject(`<div class="speeder-traffic">
-            <div class="speeder s1"></div>
-            <div class="speeder rtl s2"></div>
-            <div class="speeder s3"></div>
-            <div class="speeder rtl s4"></div>
-            <div class="speeder s5"></div>
-            <div class="speeder rtl s6"></div>
-        </div>`);
+    // ── Появление блоков и пауза анимаций вне экрана ───────────
+    const blocks = document.querySelectorAll('.card, .section-title, .hero > *, .page-head > *, .zone-photo-card');
+    if (!calm && 'IntersectionObserver' in window) {
+        blocks.forEach((el) => el.classList.add('reveal'));
+        const seen = new IntersectionObserver((entries) => {
+            let order = 0;
+            entries.forEach(({ target: el, isIntersecting }) => {
+                el.classList.toggle('off', !isIntersecting);
+                if (!isIntersecting || !el.classList.contains('reveal')) return;
+                el.classList.remove('reveal');
+                // через Web Animations, чтобы не перебить CSS-перелив заголовков
+                el.animate(
+                    [{ opacity: 0, transform: 'translateY(28px)' }, { opacity: 1, transform: 'none' }],
+                    { duration: 700, delay: order++ * 80, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)', fill: 'backwards' }
+                );
+            });
+        });
+        blocks.forEach((el) => seen.observe(el));
     }
 
     // ── Мобильное меню ─────────────────────────────────────────
-    const nav = document.querySelector('.site-nav');
-    const navInner = nav && nav.querySelector('.nav-inner');
-    const navLinks = nav && nav.querySelector('.nav-links');
-    if (nav && navInner && navLinks) {
-        let toggle = nav.querySelector('.menu-toggle');
-        if (!toggle) {
-            toggle = document.createElement('button');
-            toggle.className = 'menu-toggle';
-            toggle.setAttribute('aria-label', 'Меню');
-            toggle.innerHTML = '<span></span><span></span><span></span>';
-            navInner.appendChild(toggle);
-        }
-        let menu = document.getElementById('mobile-menu');
-        if (!menu) {
-            menu = document.createElement('div');
-            menu.id = 'mobile-menu';
-            menu.className = 'mobile-menu';
-            menu.innerHTML = navLinks.innerHTML;
-            body.appendChild(menu);
-        }
-        if (!toggle.dataset.wired) {
-            toggle.dataset.wired = '1';
-            toggle.addEventListener('click', () => {
-                toggle.classList.toggle('open');
-                menu.classList.toggle('open');
-            });
-            menu.addEventListener('click', (e) => {
-                if (e.target.tagName === 'A') {
-                    toggle.classList.remove('open');
-                    menu.classList.remove('open');
-                }
-            });
-        }
+    const navInner = document.querySelector('.site-nav .nav-inner');
+    const navLinks = document.querySelector('.site-nav .nav-links');
+    if (navInner && navLinks) {
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'menu-toggle';
+        toggle.setAttribute('aria-label', 'Меню');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.innerHTML = '<span></span><span></span><span></span>';
+        navInner.appendChild(toggle);
+
+        const menu = document.createElement('div');
+        menu.className = 'mobile-menu';
+        menu.innerHTML = navLinks.innerHTML;
+        body.appendChild(menu);
+
+        const setOpen = (open) => {
+            toggle.classList.toggle('open', open);
+            menu.classList.toggle('open', open);
+            toggle.setAttribute('aria-expanded', String(open));
+        };
+        toggle.addEventListener('click', () => setOpen(!menu.classList.contains('open')));
+        menu.addEventListener('click', (e) => { if (e.target.tagName === 'A') setOpen(false); });
     }
 
     // ── Активный пункт меню по текущему URL ────────────────────
     const page = location.pathname.split('/').pop() || 'index.html';
     document.querySelectorAll('.site-nav .nav-link, .mobile-menu a').forEach((a) => {
-        if (a.getAttribute('href') === page) a.classList.add('active');
+        a.classList.toggle('active', a.getAttribute('href') === page);
     });
-
-    // ── Плавный скролл Lenis ───────────────────────────────────
-    if (window.Lenis && !window.__rotrLenis) {
-        const lenis = new Lenis({
-            duration: 1.2,
-            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
-        });
-        window.__rotrLenis = lenis;
-        const raf = (time) => {
-            lenis.raf(time);
-            requestAnimationFrame(raf);
-        };
-        requestAnimationFrame(raf);
-    }
-
-    // ── GSAP reveal-анимации ───────────────────────────────────
-    if (window.gsap && !window.__rotrGsapInit) {
-        window.__rotrGsapInit = true;
-        if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
-
-        if (document.querySelector('.hero-reveal')) {
-            gsap.from('.hero-reveal', {
-                y: 40,
-                opacity: 0,
-                duration: 1.2,
-                stagger: 0.2,
-                ease: 'power3.out',
-                clearProps: 'all'
-            });
-        }
-
-        if (window.ScrollTrigger) {
-            gsap.utils.toArray('.section-reveal').forEach((el) => {
-                gsap.to(el, {
-                    scrollTrigger: {
-                        trigger: el,
-                        start: 'top 90%',
-                        toggleActions: 'play none none reverse'
-                    },
-                    y: 0,
-                    opacity: 1,
-                    duration: 0.8,
-                    ease: 'power2.out'
-                });
-            });
-            window.addEventListener('load', () => ScrollTrigger.refresh());
-        }
-    }
 })();

@@ -3,248 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Организации и Фракции | Rise of the Republic</title>
+    <title>Фракции и корпорации | Rise of the Republic</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syncopate:wght@400;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="theme.css">
     <style>
-        .glass-card { position: relative; overflow: hidden; }
+        .kind { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 0.9rem; }
 
-        .card-bg {
-            position: absolute;
-            inset: 0;
-            background-size: cover;
-            background-position: center;
-            opacity: 0.2;
-            transition: transform 0.6s ease, opacity 0.6s ease;
-            z-index: 0;
-            pointer-events: none;
-        }
+        .faction { overflow: hidden; display: flex; flex-direction: column; }
+        .faction img { width: 100%; height: 11rem; object-fit: cover; display: block; }
+        .faction-body { padding: 1.5rem; display: flex; flex-direction: column; flex: 1; }
+        .faction h3, .corp h3 { font-family: 'Oswald', 'Arial Narrow', sans-serif; font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
+        .sponsors { margin-top: auto; padding-top: 1.1rem; font-size: 0.95rem; }
+        .sponsors span { color: var(--text-dim); }
+        .sponsors a { color: var(--gold); text-underline-offset: 3px; }
+        .sponsors a:hover { text-decoration: underline; }
 
-        .glass-card:hover .card-bg {
-            transform: scale(1.1);
-            opacity: 0.3;
-        }
+        .faction { scroll-margin-top: calc(var(--nav-h) + 1.5rem); }
+        .faction img { position: relative; }
+        .faction-body { position: relative; z-index: 1; }
+        .faction h3 { color: var(--c); display: flex; align-items: center; gap: 0.7rem; }
+        .faction .icon { width: 2rem; height: 2rem; flex: none; }
+        .fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-        .glass-card > *:not(.card-bg) {
-            position: relative;
-            z-index: 1;
-        }
-
-        /* ── Keyframes для JS-частиц ─────────────────────────── */
-        @keyframes fireRise {
-            0%   { transform: translateX(-50%) translateY(0)      scale(1);   opacity: 0.9; }
-            100% { transform: translateX(-50%) translateY(-110px) scale(0.2); opacity: 0; }
-        }
-        @keyframes emberFloat {
-            0%   { transform: translateX(0)           translateY(0)    scale(1);   opacity: 1; }
-            100% { transform: translateX(var(--dx,0)) translateY(-90px) scale(0.1); opacity: 0; }
-        }
-        @keyframes bloodDrip {
-            0%   { height: 0;   opacity: 0.9; }
-            70%  { opacity: 0.7; }
-            100% { height: 55px; opacity: 0; }
-        }
-        @keyframes sparkFlash {
-            0%   { transform: scale(1);   opacity: 1; }
-            40%  { transform: scale(2.5); }
-            100% { transform: scale(0.1); opacity: 0; }
-        }
-        @keyframes dustRise {
-            0%   { transform: translateX(0)             translateY(0)    scale(1);   opacity: 0.9; }
-            100% { transform: translateX(var(--dx,8px)) translateY(-80px) scale(0.2); opacity: 0; }
-        }
-        @keyframes frostFall {
-            0%   { transform: translateX(0)             translateY(0)    scale(1);   opacity: 0.85; }
-            100% { transform: translateX(var(--dx,0px)) translateY(100px) scale(0.3); opacity: 0; }
-        }
-
-        /* ── Bounty Hunters: огненная аура ───────────────────── */
-        @keyframes fireBorderFx {
-            0%, 17%, 23%, 56%, 100% { box-shadow: 0 0 20px rgba(255,90,0,0.25); border-color: rgba(255,110,0,0.4); }
-            19%, 21% { box-shadow: 0 0 50px rgba(255,130,0,0.75); border-color: rgba(255,170,0,0.9); }
-            20%, 58% { box-shadow: 0 0 4px  rgba(255,90,0,0.05);  border-color: rgba(255,90,0,0.08); }
-        }
-        .card-bounty { animation: fireBorderFx 5s infinite; }
-        .card-bounty::before {
-            content: ''; position: absolute;
-            bottom: 0; left: 0; right: 0; height: 55%;
+        /* мигалки: плавный перелив красного в синий */
+        .fx-police::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
             background:
-                radial-gradient(ellipse 70% 55% at 30% 100%, rgba(255,50,0,0.32)  0%, transparent 65%),
-                radial-gradient(ellipse 60% 45% at 70% 100%, rgba(255,120,0,0.26) 0%, transparent 65%),
-                radial-gradient(ellipse 45% 65% at 50% 100%, rgba(255,75,0,0.2)   0%, transparent 72%);
-            filter: blur(14px);
-            animation: fireBaseFx 1.1s ease-in-out infinite alternate;
-            z-index: 0; pointer-events: none;
+                radial-gradient(ellipse 60% 70% at 0% 100%, rgba(255, 60, 80, 0.4), transparent 70%),
+                radial-gradient(ellipse 60% 70% at 100% 100%, rgba(60, 120, 255, 0.45), transparent 70%);
+            background-size: 200% 100%;
+            animation: sirens 2.6s ease-in-out infinite alternate;
         }
-        @keyframes fireBaseFx {
-            0%   { opacity: 0.7; transform: scaleX(0.96) scaleY(1); }
-            100% { opacity: 1;   transform: scaleX(1.04) scaleY(1.12); }
-        }
+        @keyframes sirens { from { background-position: 0% 0; } to { background-position: 100% 0; } }
 
-        /* ── Police Department: световые конусы + мигалки ────── */
-        @keyframes policeBorderFx {
-            0%,  44% { box-shadow: -10px 0 35px rgba(255,30,50,0.38), 10px 0 8px rgba(30,80,255,0.08); border-color: rgba(255,60,60,0.55); }
-            45%, 55% { box-shadow: none; border-color: rgba(180,180,255,0.12); }
-            56%, 100% { box-shadow: -10px 0 8px rgba(255,30,50,0.08), 10px 0 35px rgba(30,80,255,0.38); border-color: rgba(60,110,255,0.55); }
-        }
-        @keyframes policeConeFx {
-            0%,  44% {
-                background:
-                    radial-gradient(ellipse 45% 72% at 12% 100%, rgba(255,30,50,0.33)  0%, transparent 65%),
-                    radial-gradient(ellipse 30% 55% at 88% 100%, rgba(30,80,255,0.07)  0%, transparent 60%);
-            }
-            45%, 55% { background: none; }
-            56%, 100% {
-                background:
-                    radial-gradient(ellipse 30% 55% at 12% 100%, rgba(255,30,50,0.07)  0%, transparent 60%),
-                    radial-gradient(ellipse 45% 72% at 88% 100%, rgba(30,80,255,0.33)  0%, transparent 65%);
-            }
-        }
-        .card-police { animation: policeBorderFx 1.6s infinite; }
-        .card-police::before {
-            content: ''; position: absolute; inset: 0;
-            animation: policeConeFx 1.6s infinite;
-            z-index: 0; pointer-events: none;
-        }
-
-        /* ── Ваша Организация: золотое дыхание ───────────────── */
-        @keyframes orgBorderFx {
-            0%, 100% { box-shadow: 0 0 12px rgba(255,180,0,0.1);  border-color: rgba(255,180,0,0.2); }
-            50%       { box-shadow: 0 0 50px rgba(255,180,0,0.3);  border-color: rgba(255,195,0,0.5); }
-        }
-        .card-org { animation: orgBorderFx 3.5s ease-in-out infinite; }
-        .card-org::before {
-            content: ''; position: absolute; inset: 0;
-            background: radial-gradient(ellipse 82% 55% at 50% 100%, rgba(255,180,0,0.18) 0%, transparent 72%);
-            filter: blur(18px);
-            animation: orgAuraFx 3.5s ease-in-out infinite;
-            z-index: 0; pointer-events: none;
-        }
-        @keyframes orgAuraFx {
-            0%, 100% { opacity: 0.45; transform: scaleY(1); }
-            50%       { opacity: 1;    transform: scaleY(1.22); }
-        }
-
-        /* ── Семья Trehkorochkin: кровавый туман ─────────────── */
-        @keyframes mafiaBloodBorderFx {
-            0%, 100% { box-shadow: 0 0 15px rgba(150,0,18,0.2); border-color: rgba(150,0,18,0.3); }
-            50%       { box-shadow: 0 0 40px rgba(150,0,18,0.45); border-color: rgba(190,0,20,0.6); }
-        }
-        .card-mafia { animation: mafiaBloodBorderFx 4s ease-in-out infinite; }
-        .card-mafia::before {
-            content: ''; position: absolute;
-            bottom: 0; left: 0; right: 0; height: 52%;
-            background:
-                radial-gradient(ellipse 80% 60% at 50% 100%, rgba(145,0,18,0.33)  0%, transparent 68%),
-                radial-gradient(ellipse 50% 40% at 22% 100%, rgba(95,0,12,0.22)   0%, transparent 60%),
-                radial-gradient(ellipse 50% 40% at 78% 100%, rgba(110,0,15,0.22)  0%, transparent 60%);
-            filter: blur(18px);
-            animation: bloodMistFx 4s ease-in-out infinite;
-            z-index: 0; pointer-events: none;
-        }
-        @keyframes bloodMistFx {
-            0%, 100% { opacity: 0.6; transform: scaleY(1); }
-            50%       { opacity: 1;   transform: scaleY(1.2); }
-        }
-
-        /* ── Mercenary Platoon: электрическое поле + скан ────── */
-        @keyframes mercElectricBorderFx {
-            0%, 100% { box-shadow: 0 0 12px rgba(168,107,255,0.15); border-color: rgba(168,107,255,0.25); }
-            22% { box-shadow: 0 0 45px rgba(168,107,255,0.6);  border-color: rgba(200,150,255,0.75); }
-            23% { box-shadow: 0 0 5px  rgba(168,107,255,0.08); }
-            24% { box-shadow: 0 0 38px rgba(168,107,255,0.5); }
-            70% { box-shadow: 0 0 38px rgba(168,107,255,0.5);  border-color: rgba(200,150,255,0.7); }
-            71% { box-shadow: 0 0 5px  rgba(168,107,255,0.08); }
-            72% { box-shadow: 0 0 30px rgba(168,107,255,0.42); }
-        }
-        .card-merc { animation: mercElectricBorderFx 2.5s infinite; }
-        .card-merc::before {
-            content: ''; position: absolute; inset: 0;
-            background:
-                radial-gradient(ellipse 65% 30% at 50% 0%,   rgba(168,107,255,0.22) 0%, transparent 70%),
-                radial-gradient(ellipse 65% 30% at 50% 100%, rgba(168,107,255,0.18) 0%, transparent 70%);
-            animation: mercAuraFx 2.5s ease-in-out infinite;
-            z-index: 0; pointer-events: none;
-        }
-        @keyframes mercAuraFx {
-            0%, 100% { opacity: 0.5; }
-            22% { opacity: 1; filter: brightness(1.7); }
-            23% { opacity: 0.15; }
-            24% { opacity: 1; }
-            70% { opacity: 1; filter: brightness(1.5); }
-            71% { opacity: 0.15; }
-            72% { opacity: 0.9; }
-        }
-        .card-merc::after {
-            content: ''; position: absolute;
-            left: 0; right: 0; height: 35%;
-            background: linear-gradient(180deg,
-                transparent 0%, rgba(168,107,255,0.06) 35%,
-                rgba(168,107,255,0.12) 50%, rgba(168,107,255,0.06) 65%, transparent 100%
-            );
-            animation: mercScanFx 3s linear infinite;
-            z-index: 0; pointer-events: none;
-        }
-        @keyframes mercScanFx {
-            0%   { transform: translateY(-100%); }
-            100% { transform: translateY(350%); }
-        }
-
-        /* ── S.W.A.T.: ледяной прожектор + строб ─────────────── */
-        @keyframes swatStrobeFx {
-            0%, 78%, 100% { box-shadow: 0 0 12px rgba(30,144,255,0.15); border-color: rgba(30,144,255,0.25); }
-            79%  { box-shadow: 0 0 60px rgba(30,144,255,0.9), 0 0 120px rgba(30,144,255,0.35); border-color: rgba(30,144,255,1); }
-            80%  { box-shadow: 0 0 6px  rgba(30,144,255,0.06); border-color: rgba(30,144,255,0.06); }
-            81%  { box-shadow: 0 0 60px rgba(30,144,255,0.9), 0 0 120px rgba(30,144,255,0.35); border-color: rgba(30,144,255,1); }
-            82%  { box-shadow: 0 0 12px rgba(30,144,255,0.15); border-color: rgba(30,144,255,0.25); }
-        }
-        .card-swat { animation: swatStrobeFx 5s infinite; }
-        .card-swat::before {
-            content: ''; position: absolute;
-            top: 0; left: 0; right: 0; height: 58%;
-            background:
-                radial-gradient(ellipse 65% 55% at 50% 0%,  rgba(30,144,255,0.3)   0%, transparent 70%),
-                radial-gradient(ellipse 32% 35% at 18% 0%,  rgba(80,180,255,0.18)  0%, transparent 60%),
-                radial-gradient(ellipse 32% 35% at 82% 0%,  rgba(80,180,255,0.18)  0%, transparent 60%);
-            filter: blur(14px);
-            animation: frostAuraFx 3s ease-in-out infinite;
-            z-index: 0; pointer-events: none;
-        }
-        @keyframes frostAuraFx {
-            0%, 100% { opacity: 0.55; }
-            50%       { opacity: 1; filter: blur(12px) brightness(1.25); }
-        }
-        .card-swat::after {
-            content: ''; position: absolute;
-            bottom: 10px; right: 10px;
-            width: 18px; height: 18px;
-            border-bottom: 2px solid rgba(30,144,255,0.85);
-            border-right:  2px solid rgba(30,144,255,0.85);
-            z-index: 2; pointer-events: none;
-            opacity: 0; transform: translate(5px,5px);
-            transition: opacity 0.35s ease, transform 0.35s ease;
-        }
-        .card-swat:hover::after { opacity: 1; transform: translate(0,0); }
-        .swat-tl {
-            position: absolute; top: 10px; left: 10px;
-            width: 18px; height: 18px;
-            border-top:  2px solid rgba(30,144,255,0.85);
-            border-left: 2px solid rgba(30,144,255,0.85);
-            z-index: 2; pointer-events: none;
-            opacity: 0; transform: translate(-5px,-5px);
-            transition: opacity 0.35s ease, transform 0.35s ease;
-        }
-        .card-swat:hover .swat-tl { opacity: 1; transform: translate(0,0); }
+        .corp { padding: 1.75rem; scroll-margin-top: calc(var(--nav-h) + 1.5rem); }
+        .corp:target, .faction:target { border-color: var(--c); }
+        .corp-head { display: flex; align-items: center; gap: 1.1rem; }
+        .corp-head .icon { width: 3.5rem; height: 3.5rem; flex: none; }
+        .corp-head .kind { margin-bottom: 0; }
+        .corp h3 { color: var(--c); }
+        .slogan { margin: 1.1rem 0 0.6rem; font-size: 1.1rem; }
+        .corp dd a { color: var(--c); text-underline-offset: 3px; }
+        .corp dd a:hover { text-decoration: underline; }
+        .icon-credit { margin-top: 2rem; color: var(--text-dim); font-size: 0.875rem; }
+        .icon-credit a { text-decoration: underline; }
+        .corp dl { margin-top: 1.25rem; border-top: 1px solid var(--line); }
+        .corp dl div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+        .corp dl div:last-child { border-bottom: 0; padding-bottom: 0; }
+        .corp dt { color: var(--text-dim); font-size: 0.95rem; }
+        @media (max-width: 480px) { .corp dl div { grid-template-columns: 1fr; gap: 0.15rem; } }
     </style>
 </head>
 <body class="antialiased">
     <nav class="site-nav">
         <div class="nav-inner">
-            <a href="index.html" class="logo"><span class="logo-mark">✦</span>Городской Ивент</a>
+            <a href="index.html" class="logo">Городской Ивент</a>
             <div class="nav-links">
                 <a href="index.html" class="nav-link">Главная</a>
                 <a href="quests.html" class="nav-link">Миссии</a>
@@ -256,304 +70,267 @@
         </div>
     </nav>
 
-    <header class="relative min-h-screen flex items-center justify-center px-8 overflow-hidden pt-24">
-        <div class="absolute inset-0 z-0">
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] border border-yellow-400/[0.04] rounded-full"></div>
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[60vw] border border-white/[0.02] rounded-full"></div>
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[40vw] h-[40vw] border border-yellow-400/[0.06] rounded-full"></div>
-        </div>
-
-        <div class="max-w-7xl mx-auto w-full relative z-10">
-            <div class="grid grid-cols-12 gap-8">
-                <div class="col-span-12 lg:col-span-4 hero-reveal">
-                    <div class="space-y-12">
-                        <div>
-                            <span class="text-yellow-400 font-bold tracking-[0.4em] uppercase text-[9px] mb-4 block">// Организации</span>
-                            <p class="text-lg text-neutral-300 leading-relaxed">
-                                Присоединяйтесь к фракциям и организациям города для большего влияния.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-span-12 lg:col-span-8 text-center lg:text-right hero-reveal">
-                    <h1 class="font-syncopate text-[clamp(4rem,16vw,12rem)] font-bold leading-[0.75] tracking-tighter mb-4">
-                        ФРАКЦИИ<br>
-                        <span class="gradient-text">ГОРОДА</span>
-                    </h1>
-                </div>
-            </div>
+    <header class="page-head wrap">
+        <h1>Фракции и корпорации</h1>
+        <p>Банды и отряды делят улицы. Корпорации дают им деньги, оружие и заказы, а сами остаются в стороне.</p>
+        <div class="flex flex-wrap gap-3 mt-8">
+            <a href="#factions" class="button button-plain">Фракции</a>
+            <a href="#corporations" class="button button-plain">Корпорации</a>
         </div>
     </header>
 
-    <section class="py-24 md:py-32 px-8">
-        <div class="max-w-7xl mx-auto">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div class="glass-card card-bounty p-10 section-reveal">
-                    <div class="card-bg" style="background-image: url('images/free_sector.png');"></div>
-                    <h3 class="text-yellow-400 font-bold font-syncopate text-2xl mb-4">Bounty Hunters</h3>
-                    <p class="text-neutral-300 leading-relaxed">Независимые наемники и охотники. Вступайте в опасные миссии за щедрые награды. Никакой верности, только деньги.</p>
+    <section id="factions" class="wrap" style="scroll-margin-top: 6rem;">
+        <h2 class="section-title mb-6">Фракции</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <article id="bounty" class="card faction fx-fire" data-fx="fire" style="--c: #f07a68;">
+                <img src="images/free_sector.png" alt="" loading="lazy">
+                <div class="faction-body">
+                    <h3><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M75.1 27.19L74 163.1l10.7 9.9l-10.9 11.2l-.3 32.9l23.7 20.4L73.3 249l-2 235.8l27.9-.2l13-28.5s23.6 21.4 24 19.9c.3-1.5 82-9.4 82-9.4l9 17l213.5-1.9l-.1-106.3l-22.9-18.7l22.8-10.3l-.3-282.93l-34.3-35.34l-276.5-.77l-9.7 26.4l-11-26.46zm194.3 8.7a16.18 9.811 64.69 0 1 13.2 11.03a16.18 9.811 64.69 0 1-2 18.81a16.18 9.811 64.69 0 1-10.5-3.09l-22.8 8.58l-5.1-5.51l20.7-16.41a16.18 9.811 64.69 0 1 3.9-12.82a16.18 9.811 64.69 0 1 2.6-.59M101.7 93.51h12l8.4 39.69l8.3-39.69h12.1l8.4 39.69l8.4-39.69h11.9l-11.5 54.59h-14.4l-8.9-41.5l-8.7 41.5h-14.4zm86.9 0h15l18 54.59H209l-3.1-9.9h-19.6l-3.1 9.9h-12.6zm39.4 0h14l17.6 37.39V93.51h11.9v54.59h-14l-17.7-37.5v37.5H228zm50 0h44.8v10.59h-16.1v44h-12.5v-44H278zm51.3 0h33.8v10.59h-21.3v10.2h20v10.6h-20v12.6h22v10.6h-34.5zm45.5 0H388c7.4 0 12.9.59 16.5 1.79q5.4 1.755 9.3 6c2.3 2.4 4 5.3 5.1 8.5s1.7 6.9 1.7 10.9c0 4.2-.6 7.8-1.7 11.1c-1.1 3.2-2.8 6-5.1 8.5c-2.6 2.8-5.7 4.8-9.4 6c-3.6 1.2-9.1 1.8-16.4 1.8h-13.2zm12.6 10.59v33.4h4.4c5.2 0 9.1-1.5 11.8-4.3c2.7-2.9 4-7 4-12.5c0-5.4-1.3-9.5-4-12.3s-6.6-4.3-11.8-4.3zm-191.3 2.2l-6.7 21.7h13.3zm184.2 60.4l-.5 205.7l-251.6-.5l3.4-194.7l.2-8.7zm-18 18.2l-212.9 1.4l-2.8 167.6l41 .1c4.5-15.5 11.5-31.7 43.8-36.9a34.89 48.56 0 0 1-11.6-36.2a34.89 48.56 0 0 1 .5-7.3l-49.7.4l-.2-18l47.6-.4c5-13.6 4.8-28.8 4.9-44.5c25.5 6.5 41 6.1 60.4 0c-.2 14.8.5 28.7 6.4 43.8l46.9-.4l.2 18l-47.7.4a34.89 48.56 0 0 1 .5 8a34.89 48.56 0 0 1-12 36.6c25.9 5.4 40.5 20.5 44.8 36.8l39.4.1zM152.9 392.7l206.3.8v18l-206.3-.8zm112.7 39.8l93.7.8l-.2 18l-93.7-.8z"/></svg>Bounty Hunters</h3>
+                    <p class="kind">Охотники за головами</p>
+                    <p class="text-soft">Независимые наёмники и охотники. Берутся за опасные контракты ради щедрой награды. Никакой верности, только деньги.</p>
+                    <p class="sponsors"><span>Спонсоры:</span> <a href="#czerka">Czerka Arms</a>, <a href="#sienar">Sienar Systems</a>, <a href="#banking">Банковский клан</a></p>
                 </div>
-
-                <div class="glass-card card-police p-10 section-reveal">
-                    <div class="card-bg" style="background-image: url('images/factions.jpeg');"></div>
-                    <h3 class="text-red-400 font-bold font-syncopate text-2xl mb-4">Police Department of Coruscant</h3>
-                    <p class="text-neutral-300 leading-relaxed">Охраняйте закон и порядок города. Служите справедливости и получайте официальную зарплату. Честь и долг.</p>
+            </article>
+            <article id="pdc" class="card faction fx-police" data-fx="police" style="--c: #7db4f0;">
+                <img src="images/police_zone.png" alt="" loading="lazy">
+                <div class="faction-body">
+                    <h3><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M237.591 23.95c-15.487 9.433-34.17 12.319-44.167 12.319c-10.004 0-23.8-.195-43.95-11.83c-8.355-4.823-9.862-5.708-14.347-5.708c-12.913 0-71.396 58.376-72.363 66.334s32.12 28.164 33.712 57.151s-19.183 61.807-27.756 87.397c-17.765 52.95-22.581 58.95-22.581 85.86c3.916 77.651 56.61 131.685 130.916 144.25c31.846 4.83 44.873 9.464 59.112 21.023c5.935 4.35 12.478 10.69 19.744 11.52v.028q.045-.006.089-.014c.03.003.06.011.089.014v-.028c7.266-.83 13.809-7.17 19.744-11.52c14.239-11.56 27.266-16.193 59.112-21.024c74.307-12.564 127-66.598 130.916-144.25c0-26.91-4.816-32.909-22.581-85.859c-8.573-25.59-29.348-58.41-27.756-87.397s34.679-49.192 33.712-57.15c-.967-7.959-59.45-66.335-72.363-66.335c-4.485 0-5.992.885-14.347 5.709c-20.15 11.634-33.946 11.829-43.95 11.829c-9.997 0-28.68-2.886-44.167-12.319c-4.53-2.745-10.031-5.344-18.409-5.344c-6.601 0-13.347 2.294-18.409 5.344"/></svg>Police Department of Coruscant</h3>
+                    <p class="kind">Городская полиция</p>
+                    <p class="text-soft">Охраняют закон и порядок и получают официальную зарплату. Снаряжение им поставляют корпорации, и об этом в департаменте говорят неохотно.</p>
+                    <p class="sponsors"><span>Спонсоры:</span> <a href="#blastech">BlasTech</a>, <a href="#arakyd">Arakyd</a></p>
                 </div>
-
-                <div class="glass-card card-org p-10 section-reveal">
-                    <div class="card-bg" style="background-image: url('images/terminal.png');"></div>
-                    <h3 class="text-amber-400 font-bold font-syncopate text-2xl mb-4">Ваша Организация</h3>
-                    <p class="text-neutral-300 leading-relaxed">Создайте или присоединитесь к своей организации. Определяйте правила, цели и структуру вместе с членами.</p>
+            </article>
+            <article id="swat" class="card faction fx-frost" data-fx="frost" style="--c: #6fa0ec;">
+                <img src="images/factions.jpeg" alt="" loading="lazy">
+                <div class="faction-body">
+                    <h3><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="m147.72 22l-12 186.063L136 206l20.47 19.28l60.06 4.22l-62.718 17.53l-19.687-14.186L119.28 462.72c34.19 37.568 246.03 46.008 292.783 1l10.093-156.345l-.5.656l-106.28 28.72l108.655-58.594l15.314-237.312c-.416.048-.834.077-1.25.125l-17.844-12C342.784 48 262.702 41.085 162.062 26.5a425 425 0 0 1-14.343-4.5zm35.155 65.875l10.03 1.53c71.27 10.928 142.92 12.908 215.44 1.69l11.56-1.814l-.81 11.69l-6.158 87.874l-.468 6.72l-6.533 1.686c-75.586 19.37-150.226 19.046-223.187-1.75l-7.28-2.094l.53-7.562l6.156-87.875zm17.25 21.375l-4.938 70.094c16.562 4.392 33.175 7.695 49.875 9.906l-44.28-79.906q-.33-.046-.657-.094m199.5 1.844c-22.016 2.998-43.938 4.807-65.78 5.594l38.092 68.812a449 449 0 0 0 22.813-4.875l4.875-69.53zM223.75 112.25l43.938 79.313c8.84.65 17.708 1.015 26.593 1.062l-43.092-77.75a798 798 0 0 1-27.438-2.625zm-11.344 181.656c5.072 11.86 14.753 13.32 25.125 13.25c-8.644 17.158.01 19.542 13.095 31.25c-22.473-5.502-36.892.28-49.438 22.156c-.343-18.092-6.846-35.864-33.5-45.812c22.11 1.196 42.39-3.123 44.72-20.844zm70.375 48.53c6.363 16.677 20.84 19.917 36.94 10.94c-8.647 17.155-9.585 30.1 3.5 41.812c-22.474-5.502-32.294-7.15-40.783 8.937c-.343-18.094-14.782-24.426-34.312-29.03c19.98-4.563 33.006-12.248 34.656-32.658zm88.47 70.283c.344 18.093.94 25.36 19.25 32.28c-16.95-1.495-29.377 4.88-34.063 19.47c-5.073-11.863-14.75-13.32-25.125-13.25c2.8-8.81 4.74-19.01-3.218-30.22c17.49 3.448 31.427.68 43.156-8.28"/></svg>S.W.A.T.</h3>
+                    <p class="kind">Спецназ полиции</p>
+                    <p class="text-soft">Штурмовое подразделение департамента. Их отправляют туда, куда обычный патруль не суётся: захваты, штурмы, ликвидации.</p>
+                    <p class="sponsors"><span>Спонсоры:</span> <a href="#blastech">BlasTech</a>, <a href="#banking">Банковский клан</a></p>
                 </div>
-
-                <!-- Семья Trehkorochkin -->
-                <div class="glass-card card-mafia p-10 section-reveal">
-                    <div class="card-bg" style="background-image: url('images/baraholka.png');"></div>
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="text-2xl">🎩</span>
-                        <div class="px-2 py-0.5 text-[9px] font-bold tracking-widest uppercase font-orbitron"
-                             style="background: rgba(255,77,157,0.1); border: 1px solid rgba(255,77,157,0.4); color: #ff4d9d;">
-                            Банда · Запрещённая торговля
-                        </div>
-                    </div>
-                    <h3 class="font-bold font-syncopate text-2xl mb-4" style="color: #ff4d9d;">Семья Trehkorochkin</h3>
-                    <p class="text-neutral-300 leading-relaxed">Закрытая криминальная семья с глубокими корнями в тёмных кварталах. Контролируют рынок запрещённых товаров, оружия и контрабанды. Лояльность — их главный актив. Чужих не жалуют.</p>
-                    <div class="mt-6 flex gap-3">
-                        <div class="text-[10px] font-orbitron tracking-widest uppercase px-3 py-1 border"
-                             style="border-color: rgba(255,77,157,0.35); color: rgba(255,77,157,0.7);">
-                            ⚠ Криминальная структура
-                        </div>
-                    </div>
+            </article>
+            <article id="family" class="card faction fx-blood" data-fx="blood" style="--c: #ee86b0;">
+                <img src="images/baraholka.png" alt="" loading="lazy">
+                <div class="faction-body">
+                    <h3><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M239.125 97.438c-8.085.263-14.998 3.486-22.125 9.062c-10.136 7.93-19.822 21.153-28.906 36.47c-12.06 20.333-22.702 43.987-35.188 63.686l1.156.72c-.418.68-.383.62-.25 1.374c.134.754.767 2.354 2.407 4.5c3.277 4.293 10.342 10.21 19.936 16.156c19.188 11.89 48.29 24.49 78.813 34.906c30.52 10.418 62.6 18.744 87.874 22.625c12.637 1.94 23.6 2.753 31.406 2.313c6.83-.385 10.57-2.374 11.094-2.47c2.313-12.74 5.12-26.273 7.437-40.03c5.32-31.57 7.318-63.1-.686-79.188c-7.48-15.038-17.617-20.69-29.03-22.375c-7.012-1.034-14.537-.068-21.627 1.97c8.783 5.46 18.177 9.676 28.594 11.624l-3.436 18.376c-29.7-5.554-51.25-24.54-69.344-42s-33.43-33.012-47.156-36.437c-3.314-.828-6.41-1.236-9.344-1.282a31 31 0 0 0-1.625 0M51.72 172.156c-3.565.077-6.743.487-9.532 1.22c-11.158 2.926-17.707 9.42-21.282 27.343c-5.598 28.066 2.315 52.298 19.938 74.874s45.243 42.83 77.625 59.937c62.247 32.887 141.57 54.053 199.155 63.19l7.594-18.064l4.342-10.28l9.344 6.062l54.25 35.062c32.376 2.315 60.15-1.828 77.78-10.563c9.02-4.468 15.296-9.976 18.94-16.062c3.642-6.086 5.003-12.87 3.437-21.72c-4.446-25.12-12.418-39.6-23.375-49.31c-10.958-9.712-25.828-15.125-45.313-19.22c-6.452-1.356-13.402-2.563-20.75-3.75c-2.82 16.205-4.812 30.047-4.188 38.344c.416 5.53-2.52 11.542-6.625 14.717c-4.104 3.176-8.748 4.535-13.843 5.407c-10.19 1.743-22.893 1.178-37.908-.75c-30.03-3.857-68.82-13.617-106.125-26.375c-37.304-12.76-72.902-28.365-96.687-44.908c-11.892-8.27-21.073-16.588-25.813-26.78c-2.37-5.097-3.465-10.944-2.28-16.688c1.183-5.744 4.534-10.91 9.156-15.094c5.593-5.063 11.163-12.628 16.78-21.625c-15.758-6.912-30.355-12.82-43.468-17.125c-16.417-5.39-30.464-8.075-41.156-7.844zm88.968 51.47c-2.743 3.246-5.603 6.26-8.594 8.968c-2.423 2.193-3.146 3.77-3.406 5.03c-.26 1.262-.158 2.677.937 5.032c2.19 4.71 9.037 11.992 19.563 19.313c21.05 14.64 55.74 30.15 92.03 42.56c36.292 12.413 74.398 21.896 102.47 25.5c14.035 1.804 25.686 2.02 32.375.876c2.73-.467 4.262-1.1 4.968-1.47c-.39-6.627.103-14.072 1.095-22.123c-2.2.287-4.467.46-6.813.593c-9.955.562-21.878-.436-35.312-2.5c-26.868-4.126-59.644-12.682-91.063-23.406c-31.418-10.724-61.326-23.52-82.625-36.72c-10.65-6.598-19.196-13.17-24.937-20.686c-.24-.316-.456-.648-.688-.97z"/></svg>Семья Trehkorochkin</h3>
+                    <p class="kind">Криминальная семья</p>
+                    <p class="text-soft">Держат рынок запрещённых товаров, оружия и контрабанды в тёмных кварталах. Ценят лояльность, чужих не жалуют.</p>
+                    <p class="sponsors"><span>Спонсоры:</span> <a href="#czerka">Czerka Arms</a>, <a href="#xucphra">Xucphra</a></p>
                 </div>
-
-                <!-- Mercenary Platoon -->
-                <div class="glass-card card-merc p-10 section-reveal">
-                    <div class="card-bg" style="background-image: url('images/customs.png');"></div>
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="text-2xl">⚔️</span>
-                        <div class="px-2 py-0.5 text-[9px] font-bold tracking-widest uppercase font-orbitron"
-                             style="background: rgba(168,107,255,0.1); border: 1px solid rgba(168,107,255,0.4); color: #a86bff;">
-                            Наёмники · Независимые
-                        </div>
-                    </div>
-                    <h3 class="font-bold font-syncopate text-2xl mb-4" style="color: #a86bff;">Mercenary Platoon</h3>
-                    <p class="text-neutral-300 leading-relaxed">Элитное подразделение независимых оперативников без флага и присяги. Готовы выполнить любое задание — охрана, эскорт, зачистка, разведка. Единственный закон — контракт и аванс.</p>
-                    <div class="mt-6 flex gap-3">
-                        <div class="text-[10px] font-orbitron tracking-widest uppercase px-3 py-1 border"
-                             style="border-color: rgba(168,107,255,0.35); color: rgba(168,107,255,0.7);">
-                            ✦ Доступны для найма
-                        </div>
-                    </div>
+            </article>
+            <article id="mercs" class="card faction fx-sparks" data-fx="sparks" style="--c: #b795f0;">
+                <img src="images/customs.png" alt="" loading="lazy">
+                <div class="faction-body">
+                    <h3><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M19.75 14.438c59.538 112.29 142.51 202.35 232.28 292.718l3.626 3.75l.063-.062c21.827 21.93 44.04 43.923 66.405 66.25c-18.856 14.813-38.974 28.2-59.938 40.312l28.532 28.53l68.717-68.717c42.337 27.636 76.286 63.646 104.094 105.81l28.064-28.06c-42.47-27.493-79.74-60.206-106.03-103.876l68.936-68.938l-28.53-28.53c-11.115 21.853-24.413 42.015-39.47 60.593c-43.852-43.8-86.462-85.842-130.125-125.47c-.224-.203-.432-.422-.656-.625C183.624 122.75 108.515 63.91 19.75 14.437zm471.875 0c-83.038 46.28-154.122 100.78-221.97 161.156l22.814 21.562l56.81-56.812l13.22 13.187l-56.438 56.44l24.594 23.186c61.802-66.92 117.6-136.92 160.97-218.72zm-329.53 125.906l200.56 200.53a403 403 0 0 1-13.405 13.032L148.875 153.53zm-76.69 113.28l-28.5 28.532l68.907 68.906c-26.29 43.673-63.53 76.414-106 103.907l28.063 28.06c27.807-42.164 61.758-78.174 104.094-105.81l68.718 68.717l28.53-28.53c-20.962-12.113-41.08-25.5-59.937-40.313c17.865-17.83 35.61-35.433 53.157-52.97l-24.843-25.655l-55.47 55.467c-4.565-4.238-9.014-8.62-13.374-13.062l55.844-55.844l-24.53-25.374c-18.28 17.856-36.602 36.06-55.158 54.594c-15.068-18.587-28.38-38.758-39.5-60.625z"/></svg>Mercenary Platoon</h3>
+                    <p class="kind">Отряд наёмников</p>
+                    <p class="text-soft">Оперативники без флага и присяги. Охрана, эскорт, зачистка, разведка. Работают по контракту и только с авансом.</p>
+                    <p class="sponsors"><span>Спонсоры:</span> <a href="#kuat">Kuat Drive Yards</a>, <a href="#merrsonn">Merr-Sonn</a>, <a href="#zaltin">Zaltin</a></p>
                 </div>
-
-                <!-- S.W.A.T. -->
-                <div class="glass-card card-swat p-10 section-reveal">
-                    <div class="card-bg" style="background-image: url('images/factions.jpeg');"></div>
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="text-2xl">🛡️</span>
-                        <div class="px-2 py-0.5 text-[9px] font-bold tracking-widest uppercase font-orbitron"
-                             style="background: rgba(30,144,255,0.1); border: 1px solid rgba(30,144,255,0.4); color: #1e90ff;">
-                            Спецназ · Полиция Корусанта
-                        </div>
-                    </div>
-                    <h3 class="font-bold font-syncopate text-2xl mb-4" style="color: #1e90ff;">S.W.A.T.</h3>
-                    <p class="text-neutral-300 leading-relaxed">Элитные головорезы Департамента Полиции Корусанта. Брошены туда, куда обычный патруль не суётся. Захваты, штурмы, ликвидации под грифом «законно». Закон — это они.</p>
-                    <div class="mt-6 flex gap-3">
-                        <div class="text-[10px] font-orbitron tracking-widest uppercase px-3 py-1 border"
-                             style="border-color: rgba(30,144,255,0.35); color: rgba(30,144,255,0.7);">
-                            ⚡ Спецподразделение
-                        </div>
-                    </div>
+            </article>
+            <article id="org" class="card faction fx-dust" data-fx="dust" style="--c: #e3bd6a;">
+                <img src="images/terminal.png" alt="" loading="lazy">
+                <div class="faction-body">
+                    <h3><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M356.688 19.188c-6.83-.032-12.837.64-18.125 1.843c-24.178 5.495-36.437 21.983-50.938 41.157c-14.5 19.175-31.317 40.993-62.78 47.47C195.08 115.78 154.27 108.253 91.25 78.5c-10.013 44.88-33.406 128.62-60.906 178.656c60.093 28.5 97.245 34.926 121 30.875c.01 0 .02.004.03 0c21.59-5.827 34.487-20.094 47.876-43.092c17.014-29.227 32.563-72.198 60.25-123.188l16.406 8.938c-16.69 30.735-28.802 58.617-40 82.937c8.552-6.512 18.633-11.77 31.063-14.594c27.71-6.296 65.053-.495 121.655 24.75c-6.932-29.276-1.885-61.913 9.875-92.218c12.686-32.69 33.038-62.907 56.28-84.03c-42.595-19.553-73.152-27.554-95.124-28.282c-1.01-.033-1.993-.058-2.97-.063zm127.54 14.144a10.8 10.8 0 0 0-2.664.266c-4.378.977-8.94 4.424-12.084 11.097L289.53 497.31h23.61L490.972 49.368c3.475-10.153-.75-15.86-6.746-16.035z"/></svg>Ваша организация</h3>
+                    <p class="kind">Создаётся игроками</p>
+                    <p class="text-soft">Соберите свою группу или вступите в уже созданную. Правила, цели и структуру определяете вместе с участниками.</p>
+                    <p class="sponsors"><span>Спонсоры:</span> по договорённости с проводящим</p>
                 </div>
-            </div>
+            </article>
         </div>
     </section>
 
-    <footer class="site-footer">
-        <div class="footer-credit">Rise of the Republic™ • Городской Ивент</div>
-    </footer>
+    <section id="corporations" class="wrap" style="margin-top: 6rem; scroll-margin-top: 6rem;">
+        <h2 class="section-title mb-3">Корпорации</h2>
+        <p class="text-soft mb-8" style="max-width: 42rem;">У каждой есть легальный бизнес, свои люди на улицах и конкурент, которому нужно помешать. Когда две банды стреляют друг в друга, счёт за патроны часто приходит в два соседних небоскрёба.</p>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <article id="czerka" class="card corp" style="--c: #e8935a;">
+                <div class="corp-head">
+                    <svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M113.844 17.72c-8.426.04-16.812.833-25.094 2.436C195.65 84.503 275.473 170.516 338.47 270c2.526-53.76-19.07-109.13-53.533-154.25c-14.097 5.298-31.477.742-43.468-11.25c-11.98-11.98-16.558-29.347-11.282-43.438C194.46 34.105 153.68 17.52 113.844 17.72m380.562 20.405L423.47 115.75l30.06 125.563l-55.092 8.78l-19.407 80.626l73.5 39.124l-41.25 55.937l29.658 44.033l-88.782-27.625l16.5-43.844L291.97 364.5l13.124-84.563l-111.375 58.125l-4.22 78.25l-112.22-27.656l-33.25 104.156h450.376zM261.156 58.72c-.388.01-.776.028-1.156.06c-3.644.325-6.882 1.696-9.188 4c-6.147 6.15-5.746 18.88 3.875 28.5c9.622 9.623 22.353 10.024 28.5 3.876c6.148-6.148 5.747-18.878-3.875-28.5c-5.637-5.637-12.335-8.096-18.156-7.937zM196.5 127.593L25.28 298.874c4.273 11.926 11.027 21.05 25.25 25.626L221.97 153c-7.796-8.89-16.308-17.333-25.47-25.406zm158.78 11.625l9.314 84.686l27.437-84.687h-36.75zm-132.03 74.968l-20.156 35.937l92.687 7.375z"/></svg>
+                    <div>
+                        <h3>Czerka Arms</h3>
+                        <p class="kind">Оружие и рудники</p>
+                    </div>
+                </div>
+                <p class="slogan">«Спрос рождает оружие»</p>
+                <p class="text-soft">Продаёт бластеры всем, у кого есть кредиты. Партии, которые нельзя провести по документам, «теряются» на складах и всплывают на Барахолке.</p>
+                <dl>
+                    <div><dt>Спонсирует</dt><dd><a href="#bounty">Bounty Hunters</a>, <a href="#family">Семья Trehkorochkin</a></dd></div>
+                    <div><dt>За что платит</dt><dd>Сбыт неучтённого оружия, давление на должников, срыв чужих поставок.</dd></div>
+                    <div><dt>Где искать</dt><dd>Барахолка, лавка скупщика</dd></div>
+                    <div><dt>Конкурент</dt><dd><a href="#blastech">BlasTech Industries</a></dd></div>
+                    <div><dt>Слухи</dt><dd>Половина стволов, изъятых полицией за год, вернулась в продажу с теми же номерами.</dd></div>
+                </dl>
+            </article>
+            <article id="blastech" class="card corp" style="--c: #ee6f78;">
+                <div class="corp-head">
+                    <svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M406.125 71.563v28.812h-285.25L68.312 153.5v76.97L22 403.312l94.438 25.312l12.062-45.03l-37.125-9.97l26.844-59h148.936v.094h174.53l.002-214.345h-16.875V71.562h-18.688zm54.25 55.968v52.814h34.156V127.53h-34.155zm-161.406 8.064h108.81v32.97H298.97v-32.97zM152.75 238.78h25.438l34.187 41.345l6.125-41.344h48.656v57.157H126.75l26-57.156zm143.72 94.47v38.938h114.155V333.25h-17.063v23.53h-18.687v-23.53h-42.28v23.53h-18.69v-23.53z"/></svg>
+                    <div>
+                        <h3>BlasTech Industries</h3>
+                        <p class="kind">Стрелковое оружие</p>
+                    </div>
+                </div>
+                <p class="slogan">«Порядок держится на прицеле»</p>
+                <p class="text-soft">Вооружает полицию и армию Республики. Чем опаснее улицы, тем больше заказ на следующий год, поэтому полный порядок компании невыгоден.</p>
+                <dl>
+                    <div><dt>Спонсирует</dt><dd><a href="#pdc">Police Department</a>, <a href="#swat">S.W.A.T.</a></dd></div>
+                    <div><dt>За что платит</dt><dd>Облавы на нелегальных торговцев и испытания новых моделей в реальных операциях.</dd></div>
+                    <div><dt>Где искать</dt><dd>Полицейский департамент, оружейные склады порта</dd></div>
+                    <div><dt>Конкурент</dt><dd><a href="#czerka">Czerka Arms</a></dd></div>
+                    <div><dt>Слухи</dt><dd>Перед каждой крупной облавой компания знает о ней раньше самих патрульных.</dd></div>
+                </dl>
+            </article>
+            <article id="kuat" class="card corp" style="--c: #74a6f2;">
+                <div class="corp-head">
+                    <svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="m265 34l47.898 35.924l61.563 123.123l-8.057 32.23l-24.943-4.158l3.16-10.533l2.842-9.473L256 182.823l-91.463 18.29l6.002 20.006l-24.943 4.156l-8.057-32.228L199.1 69.926L247 34v56h-39l-16 32l64 38l64-38l-16-32h-39zm188.313 169.258l30.3 10.101l-13.478 29.205l-30.016-5.001zm-394.626 0l13.194 34.304l-30.016 5.002l-13.478-29.205zM256 205.32l53.8 58.692L281.306 359h-50.61L202.2 264.012zm25.254.909l43.283 8.658l-8.715 29.052zm-50.508.002l-34.568 37.709l-8.715-29.053zm105.5 32.267L482.5 262.873L429.799 368.28L329.98 259.385zm-160.492 0l6.266 20.887L82.2 368.279L29.5 262.873zm148.205 40.96l72.201 78.765l-84.556-37.582zm-135.918 0l12.355 41.183l-84.556 37.582zm118.348 58.564l28.646 12.732L312.973 439H265v-62h29.695zm-100.778 0L217.305 377H247v62h-47.973l-22.062-88.246zM387.6 374.115l18.105 8.047l-9.984 21.635l-16.387-8.193zm-263.2 0l8.266 21.489l-16.387 8.193l-9.984-21.635zM311 457v30h-30v-30zm-80 0v30h-30v-30z"/></svg>
+                    <div>
+                        <h3>Kuat Drive Yards</h3>
+                        <p class="kind">Верфи и военные корабли</p>
+                    </div>
+                </div>
+                <p class="slogan">«Мы строим то, что вас защищает»</p>
+                <p class="text-soft">Строит флот для Республики и считает порт своей территорией. Забастовки и задержки грузов решает быстро и без огласки.</p>
+                <dl>
+                    <div><dt>Спонсирует</dt><dd><a href="#mercs">Mercenary Platoon</a></dd></div>
+                    <div><dt>За что платит</dt><dd>Охрана доков, эскорт грузов, поиск шпионов среди рабочих.</dd></div>
+                    <div><dt>Где искать</dt><dd>Зона Порта, верхние доки</dd></div>
+                    <div><dt>Конкурент</dt><dd><a href="#sienar">Sienar Systems</a></dd></div>
+                    <div><dt>Слухи</dt><dd>В закрытом доке стоит корабль, которого нет ни в одном реестре.</dd></div>
+                </dl>
+            </article>
+            <article id="sienar" class="card corp" style="--c: #a596f5;">
+                <div class="corp-head">
+                    <svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M256 23.2c-75.5 0-132.9 56.75-172.05 131.2c-35.92 68.2-55.33 150.3-58.34 211.4c36.08-21.9 74.59-45.9 112.19-65.6c26.8-14 52.8-25.8 77.2-32.7v-33l41-41l41 41v33c24.4 6.9 50.4 18.7 77.2 32.7c37.6 19.7 76.1 43.7 112.2 65.6c-3-61.1-22.4-143.2-58.4-211.4c-39.1-74.45-96.5-131.2-172-131.2m-201.01 23v42.42l18-9V46.2zm384.01 0v33.42l18 8.99V46.2zm-235.2 7h104.4l82.7 99.2l-11.4 13.6c-72.5-41.8-176.6-39.8-247.1 0l-11.3-13.6zM86.99 92.76l-46 23.04v91.4c7.7-20.9 16.71-41.6 27.04-61.2c5.87-11.1 12.2-22 18.96-32.4zm338.01 0v20.84c6.8 10.4 13.1 21.3 19 32.4c10.3 19.6 19.3 40.2 27 61.1v-91.3zM256 218.9l-23 23v67.3h46v-67.3zm-41 67.6c-7.4 2.3-15.2 5.1-23.1 8.3l8.2 49.5l30.9 16.5v124.4h16v-103h18v103h16V360.8l30.9-16.5l8.2-49.5c-7.9-3.2-15.7-6-23.1-8.3v40.7h-82zm-84.9 38.4c-8.8 4.8-17.7 9.8-26.5 15l-9.96 148.9l25.56-76.6zm251.8 0l10.9 87.3l25.6 76.6l-10-148.9c-8.8-5.1-17.7-10.2-26.5-15"/></svg>
+                    <div>
+                        <h3>Sienar Systems</h3>
+                        <p class="kind">Истребители и двигатели</p>
+                    </div>
+                </div>
+                <p class="slogan">«Быстрее всех. Всегда»</p>
+                <p class="text-soft">Догоняет Kuat в гонке за военными контрактами. Купить чужого инженера или его чертежи выходит дешевле, чем разрабатывать самим.</p>
+                <dl>
+                    <div><dt>Спонсирует</dt><dd><a href="#bounty">Bounty Hunters</a></dd></div>
+                    <div><dt>За что платит</dt><dd>Кража чертежей, похищение специалистов, саботаж на верфях.</dd></div>
+                    <div><dt>Где искать</dt><dd>Индустриальная зона, частные ангары</dd></div>
+                    <div><dt>Конкурент</dt><dd><a href="#kuat">Kuat Drive Yards</a></dd></div>
+                    <div><dt>Слухи</dt><dd>Главный конструктор пропал месяц назад. Награду за него предлагают сразу две стороны.</dd></div>
+                </dl>
+            </article>
+            <article id="banking" class="card corp" style="--c: #e8c36e;">
+                <div class="corp-head">
+                    <svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="m210.6 44.39l-7-4.39c-13.7-8.4-30.8-13.28-45.5-8.7c-15.8 4.92-28.4 17.09-35 35.37l-9.4-4.84c-16.2-8.34-24.68-8.47-31.71-5.31c-5.61 2.51-11.46 8.55-18.09 17.37l82.4 63.71c12.9 4.2 31.8 4.1 50.7-.8c19-4.9 37.9-14.5 51.7-27.4l31.1-76.9c-27.4-21.65-52.4-9.11-69.2 11.89m53.1 76.51c-17 17.2-42.3 28.8-62 34c-6.9 1.8-13.8 3.1-20.5 3.8c-3.7 6.1-6.8 12.3-9.2 18.5c4.8 24.4 13.8 44.4 27.3 60.8l-14.4 12c-8.3-10-15.7-20.8-21.3-32.8c-.9 23.2 4.3 47.2 12.8 72.2l-17.7 6c-15.6-45.6-20.9-92.3 1-136.3c-7.4-.6-14.4-2-20.9-4.3l-.3-.1q-6.45 6.15-12.3 12.9c-31.57 36.6-48.96 85.3-39.86 123.2c4.87 20.3 13.6 39.5 26.16 55.9c18.4-.4 35.8 0 51.6 6c7.5-.8 15.2-1.3 23.2-1.3c28.5 0 54.3 5.3 73.8 14.5c7.6 3.6 14.5 7.9 20 12.8c0-5.3.8-11 2.4-15.2c-8.9-8.4-14.5-18.6-14.5-30.2c0-16.1 10.7-29.4 26.2-39c0-4.6.9-9 2.5-13.2c-10.1-8.7-16.6-19.5-16.6-32.1c0-7.9 2.6-15.1 7-21.6c-4.4-6.4-7-13.6-7-21.5c0-3.9.6-7.5 1.7-11c-9.7-8.6-15.8-19.2-15.8-31.4c0-12.1 6-22.6 15.6-31.1c-5.9-4.6-12.2-8.5-18.9-11.5m111.4 2.3c-26 0-49.5 5.5-65.6 13.6c-16.2 8.1-23.8 18.1-23.8 26.7c0 8.7 7.6 18.7 23.8 26.8c16.1 8.1 39.6 13.6 65.6 13.6c11.3 0 22-1.1 31.9-2.9v-17c13.9-2.1 25.4-5.9 32.8-10.8v17.6c12.5-3.6 24.5-16.9 24.8-27.3c0-8.6-7.6-18.6-23.8-26.7s-39.6-13.6-65.7-13.6m96.5 67.7c-3.3 3.5-7.2 6.8-11.6 9.8l.2 29c12.6-7.5 18.5-16.2 18.5-23.8c0-4.8-2.3-10-7.1-15m-171.8 15.4c.3 8.6 7.9 18.3 23.8 26.3c16.2 8.2 39.6 13.6 65.7 13.6c16.3 0 31.6-2.2 44.7-5.8l.7-27.2c-17.2 6-37.6 9.3-59.6 9.3c-28.5 0-54.4-5.7-74-15.5c-.5-.2-.9-.5-1.3-.7m2 34.8c-1.4 2.7-2 5.4-2 7.9c0 8.7 7.6 18.7 23.8 26.8s39.6 13.5 65.7 13.5c13.2 0 25.7-1.3 37-3.8v-24c-11.6 2.2-24 3.3-37 3.3c-28.6 0-54.5-5.6-74.1-15.5c-4.9-2.4-9.4-5.2-13.4-8.2m174.9 0c-6.1 4.3-11.4 7.5-17.6 10.2v22.3c13.3-7.7 19.6-16.7 19.6-24.6c0-2.5-.6-5.2-2-7.9m7.5 36.8c-2 2-4.2 3.9-6.6 5.8v32.4c10.3-7 15.3-14.7 15.3-21.7c0-5.3-2.9-11-8.7-16.5m-170.1 14c-.1.9-.2 1.7-.2 2.5c0 8.7 7.6 18.6 23.8 26.7c16.2 8.2 39.7 13.6 65.7 13.6c14.9 0 29.1-1.8 41.4-4.8V300c-16.3 5.2-35.2 8-55.5 8c-28.6 0-54.5-5.7-74.1-15.5c-.4-.2-.7-.4-1.1-.6m-13.6 21.4c-8.7 6.5-12.8 13.6-12.8 20c0 8.7 7.6 18.6 23.8 26.8c16.2 8.1 39.6 13.5 65.7 13.5c9.5 0 18.7-.7 27.3-2v-18.2h-1.1c-28.6 0-54.5-5.7-74.1-15.6c-12.5-6.2-22.9-14.5-28.8-24.5M463 343.9c-7.9 2.8-16.5 5.1-25.7 6.6v12.1c1.9-.8 3.8-1.6 5.6-2.5c9.8-5 16.4-10.6 20.1-16.2m9.2 18.2c-3.8 3.8-8.2 7.2-13.1 10.3V401c13.3-7.6 19.6-16.6 19.6-24.5c0-4.6-2.1-9.6-6.5-14.4m-348.7 2.8c-10.2.1-21.2 1.4-32.6 4.1c-22.81 5.3-42.42 15-55.22 25.7c-12.8 10.6-17.8 21.4-16.3 29.1s9.4 14.8 24.8 18.9c15.35 4 36.82 4.2 59.62-1.1c9.2-2.2 17.8-5 25.7-8.3v-20.7c14.6-6.5 25.5-14.3 30.4-21.9v24.4c12.1-10.4 16.8-20.8 15.4-28.4c-1.4-7.7-9.4-14.8-24.8-18.8c-7.7-2-16.9-3.1-27-3m64.6 5.2c2.7 3.9 4.6 8.3 5.6 13.2c1.1 6 .6 11.8-1.2 17.5c9.9 2.6 18.9 6.1 26.7 10.5c4.4 2.4 8.5 5.3 12.1 8.3c9-2.1 16.6-5.1 22-8.7v20.6c16.1-7.6 23.5-16.9 23.5-24.3c0-7.5-7.4-16.8-23.6-24.4c-16.1-7.5-39.3-12.6-65.1-12.7m111.8 5c-.1.4-.1.9-.1 1.4c0 8.7 7.6 18.6 23.8 26.8c16.2 8.1 39.6 13.5 65.7 13.5c13.2 0 25.7-1.4 37-3.8v-26.9c-14.8 4-31.5 6.2-49.1 6.2c-28.6 0-54.5-5.7-74.1-15.5c-1.1-.6-2.2-1.2-3.2-1.7m2.8 37.3c-2 3.3-2.9 6.5-2.9 9.6c0 8.7 7.6 18.6 23.8 26.8c16.2 8.1 39.6 13.5 65.7 13.5c13.2 0 25.7-1.4 37-3.8v-26.4c-11.6 2.2-24 3.4-37 3.4c-28.6 0-54.5-5.7-74.1-15.6c-4.5-2.2-8.7-4.7-12.5-7.5m173.1 0c-5.8 3.9-10.9 7-16.7 9.5v24.6c13.3-7.6 19.6-16.6 19.6-24.5c0-3.1-.9-6.3-2.9-9.6m-292.6 5.4c-3.5 4.4-7.6 8.6-12.2 12.4c-15.6 13.1-37.6 23.7-63 29.6c-9.06 2.1-18.06 3.4-26.7 4.1c3.2 5.3 8.83 10.5 17.07 15.1c13.63 7.7 33.63 12.9 55.83 12.9c10.1 0 19.7-1.1 28.5-3v-20.8c13.8-2.1 25.4-5.9 32.8-10.8v18.4c10-7 14.8-14.9 14.8-22.4c0-8.7-6.5-18-20.2-25.7c-7.4-4.1-16.6-7.5-26.9-9.8"/></svg>
+                    <div>
+                        <h3>Межгалактический банковский клан</h3>
+                        <p class="kind">Кредиты и долги</p>
+                    </div>
+                </div>
+                <p class="slogan">«Ваш долг в надёжных руках»</p>
+                <p class="text-soft">Даёт в долг и бандам, и чиновникам. Просроченный долг превращается в услугу, а от услуги отказаться уже нельзя.</p>
+                <dl>
+                    <div><dt>Спонсирует</dt><dd><a href="#swat">S.W.A.T.</a>, <a href="#bounty">Bounty Hunters</a></dd></div>
+                    <div><dt>За что платит</dt><dd>Охрана хранилищ, возврат долгов, поиск сбежавших заёмщиков.</dd></div>
+                    <div><dt>Где искать</dt><dd>Центральный банк</dd></div>
+                    <div><dt>Конкурент</dt><dd>Торговая Гильдия</dd></div>
+                    <div><dt>Слухи</dt><dd>В банке есть список людей, которым кредит простят за одно особое поручение.</dd></div>
+                </dl>
+            </article>
+            <article id="arakyd" class="card corp" style="--c: #62cdc8;">
+                <div class="corp-head">
+                    <svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M407 24.98v14.04h16V25zM88.99 25v14.03H105V25zM487 57H344.9v15.96H487zm-320 0H25v15.98h142zm256 33.93h-16.1v27.97l13.7.1h2.4zm-318 .1H88.97v28.07H105zm272 45.87l-.1 32.1h-78.5l-16-32h-52.8l-16 32.1l-78.6-.1v-32H55.03l-12.04 48L199 214.4V208c.1-31.4 25.7-56.9 57.1-57c31.3 0 57 25.6 56.9 57c0 4.1.1 6.4.1 6.4L469 185.1L457 137zM256.1 169c-21.6 0-39 17.4-39.1 39.1c.1 21.5 17.5 38.9 39.1 38.9s39-17.4 38.9-39c.1-21.5-17.3-39-38.9-39m-.2 14c13.8 0 25 11.3 25.1 25c0 13.7-11.3 25.1-25 25c-13.7 0-25.1-11.3-25-24.9c0-13.8 11.3-25 24.9-25.1m-54.7 40.5L215 279h82l13.9-55.4c-6.8 23.9-28.8 41.4-54.8 41.4c-26.1 0-48.1-17.6-54.9-41.5m-35.8 4.2L60.35 321.1l83.85 107.7c5-5 11.3-8.8 18.2-11.1L100.2 318l87.9-73l-3.4-13.4zm181.3.2l-19.4 3.8l-3.3 13.4l87.8 73l-62.2 99.6c7 2.3 13.2 6.2 18.3 11.3l83.8-107.8zM176 433.6c-15 0-26.9 11.9-26.9 26.7c0 14.9 11.9 26.7 27 26.8c14.9-.1 26.9-12 26.9-26.8c-.1-14.8-11.9-26.7-27-26.7m159.9 0c-14.9.1-27 11.9-26.9 26.8c0 14.7 11.9 26.6 27 26.6c15 0 27-11.8 26.9-26.7c.1-14.8-11.9-26.7-27-26.7"/></svg>
+                    <div>
+                        <h3>Arakyd Industries</h3>
+                        <p class="kind">Дроиды и слежка</p>
+                    </div>
+                </div>
+                <p class="slogan">«Мы видим, чтобы вы были спокойны»</p>
+                <p class="text-soft">Дроиды-разведчики компании патрулируют районы по договору с городом. Копии записей остаются в её архиве и продаются тому, кто заплатит.</p>
+                <dl>
+                    <div><dt>Спонсирует</dt><dd><a href="#pdc">Police Department</a></dd></div>
+                    <div><dt>За что платит</dt><dd>Установка датчиков, возврат украденных дроидов, сбор компромата.</dd></div>
+                    <div><dt>Где искать</dt><dd>Магистральный путь, крыши и вентиляция</dd></div>
+                    <div><dt>Конкурент</dt><dd><a href="#merrsonn">Merr-Sonn Munitions</a></dd></div>
+                    <div><dt>Слухи</dt><dd>Дроиды продолжают запись, даже когда их официально отключили.</dd></div>
+                </dl>
+            </article>
+            <article id="merrsonn" class="card corp" style="--c: #f0b04f;">
+                <div class="corp-head">
+                    <svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M17.34 17.38v34.08C37.24 85.91 61.4 120.5 95.03 151c6.97 24.6 23.57 43.7 46.27 53.9c-5.9-8.2-9.4-18.1-9.6-30.1c12 .1 21.9 3.7 30.1 9.6c-10.1-22.5-28.7-39-52.9-46c-40.28-36.2-66.64-78.82-89.03-121.02zm26.96 0C98.65 32.32 173.5 71.74 240.5 124.5l16.3-11.6C205.6 71.81 149.6 38.58 99.97 17.38zm110.1 0c28.4 8.14 52.8 19.57 75.3 32.83c13 21.96 34.1 36.14 58.6 40.15c-7.8-6.38-13.7-15.05-17-26.58c11.7-2.98 22.1-2.09 31.5 1.46c-15.5-19.08-37.8-30.23-63-30.76c-10.3-6.07-21-11.82-32.3-17.1zm171.3 4.96L321 71.62c-6.1 10.46-12.1 20.92-18.2 31.38c-14.6 11.2-26.3 18.7-40.6 29l39.6 22.8h.1l38.3-13.9c37.3 28.7 84.7 43.6 133.5 39.8c-21.2-44.6-57.8-78.2-101.5-96.03l-7-39.5zM194.9 148.8l-17.2 46.4c-8.6 8.4-17.2 17.1-25.7 25.7c-14.9 5.8-31.2 11.8-46.6 17.5l32.3 32.3l40.6-3.5c28.6 37.3 70.5 64 118.6 72.9c-8.9-48.5-35.6-90.5-73.1-119l3.4-40zm123.3 20l-18.2 6.6c17.1 17.7 33.5 38.1 44.3 52.6c1.1 24.4 12.1 46.1 30.6 61.3c-3.5-9.5-4.3-19.9-1.4-31.6c11.6 3.3 20.2 9.3 26.6 17.1c-4.1-25.4-19-47-42.3-59.9c-12-15.9-25.3-31.3-39.6-46.1M17.34 247.2v49.7c14.05 24.6 33.51 44.5 56.99 61c12.88 23.6 34.67 38.8 60.27 43c-7.8-6.4-13.8-15.1-17.1-26.6c11.7-3 22.2-2.1 31.6 1.5c-15-18.5-36.3-29.5-60.47-30.7c-35.62-23.9-60.18-54.2-71.29-97.9M441.3 249l-28.7 40.4c-10.5 6-20.9 12.1-31.4 18.1c-16.1 1.9-33.2 3.3-49.6 4.8l22.9 39.6l40.1 7.1c17.9 43.5 51.5 80.1 95.7 101.2c4-49.2-10.9-96.7-39.9-133.9l13.7-37.7zm-269.4 83.9l-4.6 49.3c-6.1 10.3-12.2 20.9-18.2 31.4c-13 9.6-27 19.4-40.5 28.9l39.6 22.9l38.3-13.9c37.3 28.7 84.6 43.6 133.4 39.8c-21.1-44.7-57.7-78.3-101.4-96.1l-7-39.5z"/></svg>
+                    <div>
+                        <h3>Merr-Sonn Munitions</h3>
+                        <p class="kind">Взрывчатка и тяжёлое вооружение</p>
+                    </div>
+                </div>
+                <p class="slogan">«Одного заряда достаточно»</p>
+                <p class="text-soft">Поставляет гранаты, мины и ракетные установки. После каждого крупного взрыва в городе заявляет, что партия была украдена.</p>
+                <dl>
+                    <div><dt>Спонсирует</dt><dd><a href="#mercs">Mercenary Platoon</a></dd></div>
+                    <div><dt>За что платит</dt><dd>Полевые испытания, перевозка опасных грузов, зачистка улик.</dd></div>
+                    <div><dt>Где искать</dt><dd>Индустриальная зона, полигоны</dd></div>
+                    <div><dt>Конкурент</dt><dd><a href="#arakyd">Arakyd Industries</a></dd></div>
+                    <div><dt>Слухи</dt><dd>Пропавший ящик с маркировкой «брак» ищут уже три отряда.</dd></div>
+                </dl>
+            </article>
+            <article id="sorosuub" class="card corp" style="--c: #93cf72;">
+                <div class="corp-head">
+                    <svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M247 16v89h9c14.9 0 23 11.7 23.8 23.6c.4 6-1.2 11.5-4.7 15.4c-3.5 4-9.1 7-19.1 7c-5 0-11.1-2.8-15.6-7.4c-4.6-4.5-7.4-10.6-7.4-15.6h-18c0 11 5.2 20.9 12.6 28.4c7.5 7.4 17.4 12.6 28.4 12.6c14 0 25.4-5 32.5-13c7.2-8.1 10-18.6 9.3-28.6c-1.2-17.5-13.4-35.18-32.8-39.42V16zm-47.9 140.5L61.34 247h32.7l114.86-75.5zm113.8 0l-9.8 15L418 247h32.6zM41 265v222h430V265zm38 23h18v176H79zm48 0h18v176h-18zm48 0h18v176h-18zm48 0h18v176h-18zm48 0h18v176h-18zm48 0h18v176h-18zm48 0h18v176h-18zm48 0h18v176h-18z"/></svg>
+                    <div>
+                        <h3>SoroSuub Corporation</h3>
+                        <p class="kind">Транспорт, еда, бытовая техника</p>
+                    </div>
+                </div>
+                <p class="slogan">«Всё для дома. Каждому дому»</p>
+                <p class="text-soft">Её товары есть в каждой квартире нижних уровней. Скупает лавки и склады, а несговорчивым хозяевам перекрывает поставки.</p>
+                <dl>
+                    <div><dt>Спонсирует</dt><dd>Торговая Гильдия</dd></div>
+                    <div><dt>За что платит</dt><dd>Контроль рынков и терминала, выкуп помещений, защита караванов.</dd></div>
+                    <div><dt>Где искать</dt><dd>Терминал, рынки нижних уровней</dd></div>
+                    <div><dt>Конкурент</dt><dd><a href="#czerka">Czerka Arms</a></dd></div>
+                    <div><dt>Слухи</dt><dd>В контейнерах с едой возят не только еду, и на таможне об этом знают.</dd></div>
+                </dl>
+            </article>
+            <article id="xucphra" class="card corp" style="--c: #e78ac6;">
+                <div class="corp-head">
+                    <svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="m314 29.72l-11.4 11.35l32.5 32.54l11.4-11.39zm38.3 2.74c-3.5-.04-6.8.1-9.6.39c0 0-.1.01-.1.02l61.9 61.87l30.8-30.82c-19.8-17.03-43.2-26-63.5-29.57c-5.6-.99-11-1.56-15.9-1.79c-1.2-.05-2.4-.09-3.6-.1m-51.1 32.69L65.15 301.3L108.9 345l4.9-4.9l6.4-6.3l58 58l-11.3 11.3l43.8 43.8l236.2-236.1zm58.1 9.83l-11.4 11.39l77.7 77.73l11.4-11.4zm88.8 1.7l-30.8 30.82l61.9 62v-.2c.8-7.6.5-17.9-1.5-29.1c-3.6-20.3-12.6-43.73-29.6-63.52m1.7 88.82l-11.4 11.4l32.5 32.5l11.4-11.4zm-227.7 11.3l33.9 33.9l33.9-33.9l45.3 45.3l-33.9 33.9l33.9 33.9l-45.3 45.3l-33.9-33.9l-33.9 33.9l-45.3-45.3l33.9-33.9l-33.9-33.9zM40.94 302.6L29.7 314l55.14 55.1l11.31-11.3zm-8.08 40c0 .1-.01.1-.01.1c-.78 7.6-.48 17.9 1.5 29.1c3.98 22.6 14.65 49.1 35.68 70.1c21.03 21.1 47.57 31.8 70.17 35.8c11.2 2 21.5 2.3 29.1 1.5h.2l-39.4-39.4l-9.9 9.9l-57.96-57.9l9.9-9.9zm87.34 16.6l-32.5 32.6l32.5 32.5l32.6-32.5zm34 56.6l-11.4 11.3l55.2 55.2l11.4-11.3z"/></svg>
+                    <div>
+                        <h3>Xucphra Corporation</h3>
+                        <p class="kind">Бакта и медицина</p>
+                    </div>
+                </div>
+                <p class="slogan">«Здоровье стоит дорого»</p>
+                <p class="text-soft">Держит цены на бакту высокими. Дешёвую разбавленную версию продаёт через чёрный рынок и официально с ней борется.</p>
+                <dl>
+                    <div><dt>Спонсирует</dt><dd><a href="#family">Семья Trehkorochkin</a></dd></div>
+                    <div><dt>За что платит</dt><dd>Подпольный сбыт, перехват чужих партий, молчание врачей.</dd></div>
+                    <div><dt>Где искать</dt><dd>Таможня, подпольные аптеки</dd></div>
+                    <div><dt>Конкурент</dt><dd><a href="#zaltin">Zaltin Corporation</a></dd></div>
+                    <div><dt>Слухи</dt><dd>Дефицит бакты создали намеренно: склады компании полны.</dd></div>
+                </dl>
+            </article>
+            <article id="zaltin" class="card corp" style="--c: #86d8ea;">
+                <div class="corp-head">
+                    <svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="m252.875 24.25l-11.53 42.906l141.218 37.875l11.5-42.905zm.78 65.563l-6.843 25.468l-18.375-4.936c-42.78-11.464-87.073 13.496-98.562 56.375L80 352.843c-11.49 42.88 14.12 87.232 57 98.72l143.438 38.436c42.88 11.49 86.63-14.376 98.093-57.156l49.876-186.156c11.462-42.78-13.752-86.44-56.53-97.907v-.03l-19.032-5.094l6.812-25.437l-18.03-4.845l-9.25 34.5l-2.407 9l.124.03c-9.833 28.888 56.393 96.208 82.312 64.69a62.9 62.9 0 0 1-2.03 20.28l-2.75 10.22h-45.72c9.88 13.787 13.913 32.493 7.656 53.155c-9.313 30.756-36.22 45.28-62.687 58.125c-26.467 12.846-53.43 24.8-70.28 47.97L222.687 430.5L219.78 407c-3.545-28.56-21.868-51.723-38.78-75.813c-8.456-12.044-16.508-24.29-21.406-37.968c-4.487-12.53-6.085-26.434-2.563-41.126h-30.686l21.594-80.563c8.87-33.105 42.48-52.054 75.687-43.155l27.406 7.344l9 2.436l2.44-9.03l9.25-34.47l-18.064-4.844zM217.47 220.188c-17.402.35-34.707 10.976-41.44 33.25c-3.707 12.27-2.716 22.65 1.157 33.468c3.874 10.817 10.928 21.855 19.125 33.53c13.337 18.998 29.728 39.8 37.782 65.69c19.37-18.71 43.527-29.34 64.594-39.563c25.93-12.587 46.112-23.974 53-46.72c7.507-24.79-2.893-40.962-19.344-49c-16.45-8.037-39.098-6.47-56.156 10.5l-11.907 11.844l-3.81-16.375c-5.908-25.504-23.357-36.304-41.314-36.625c-.56-.01-1.126-.01-1.687 0z"/></svg>
+                    <div>
+                        <h3>Zaltin Corporation</h3>
+                        <p class="kind">Бакта и клиники</p>
+                    </div>
+                </div>
+                <p class="slogan">«Лечим сегодня. Изучаем завтра»</p>
+                <p class="text-soft">Открывает бесплатные клиники в бедных кварталах. Пациенты подписывают согласие на испытания, которое мало кто дочитывает.</p>
+                <dl>
+                    <div><dt>Спонсирует</dt><dd><a href="#mercs">Mercenary Platoon</a></dd></div>
+                    <div><dt>За что платит</dt><dd>Охрана конвоев и клиник, поиск пропавших испытуемых.</dd></div>
+                    <div><dt>Где искать</dt><dd>Свободный сектор, бесплатные клиники</dd></div>
+                    <div><dt>Конкурент</dt><dd><a href="#xucphra">Xucphra Corporation</a></dd></div>
+                    <div><dt>Слухи</dt><dd>Некоторые пациенты вернулись домой другими. Остальные не вернулись.</dd></div>
+                </dl>
+            </article>
+        </div>
+        <p class="icon-credit">Иконки: Lorc, Delapouite и Andy Meneely, <a href="https://game-icons.net">game-icons.net</a>, лицензия <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, цвет изменён.</p>
+    </section>
+
+    <footer class="site-footer">Rise of the Republic · Городской ивент</footer>
 
     <script src="script.js"></script>
     <script src="theme.js"></script>
-    <script>
-    (function() {
-        function rnd(min, max) { return min + Math.random() * (max - min); }
-
-        /* ── Огонь: Bounty Hunters ──────────────────────────── */
-        function spawnFire(card) {
-            var interval = setInterval(function() {
-                if (!document.contains(card)) { clearInterval(interval); return; }
-                var count = Math.random() < 0.4 ? 2 : 1;
-                for (var i = 0; i < count; i++) {
-                    var size = rnd(22, 55);
-                    var hue  = rnd(5, 35);
-                    var dur  = rnd(900, 1600);
-                    var p = document.createElement('div');
-                    p.style.cssText = [
-                        'position:absolute',
-                        'bottom:-8px',
-                        'left:' + rnd(5, 90) + '%',
-                        'width:' + size + 'px',
-                        'height:' + (size * 1.6) + 'px',
-                        'background:radial-gradient(ellipse,hsla(' + hue + ',100%,58%,0.75) 0%,hsla(' + hue + ',100%,38%,0.35) 50%,transparent 80%)',
-                        'filter:blur(' + (size * 0.28) + 'px)',
-                        'border-radius:50% 50% 35% 35%',
-                        'pointer-events:none',
-                        'z-index:0',
-                        'transform:translateX(-50%)',
-                        'animation:fireRise ' + dur + 'ms ease-out forwards'
-                    ].join(';');
-                    card.appendChild(p);
-                    setTimeout(function(el){ el.remove(); }, dur + 50, p);
-                }
-                /* маленькие угольки */
-                if (Math.random() < 0.5) {
-                    var ep = document.createElement('div');
-                    var dx = (Math.random() < 0.5 ? -1 : 1) * rnd(15, 40);
-                    ep.style.cssText = [
-                        'position:absolute',
-                        'bottom:' + rnd(0, 15) + 'px',
-                        'left:' + rnd(10, 85) + '%',
-                        'width:' + rnd(3, 6) + 'px',
-                        'height:' + rnd(3, 6) + 'px',
-                        '--dx:' + dx + 'px',
-                        'background:rgba(255,' + Math.floor(rnd(80,160)) + ',0,0.9)',
-                        'box-shadow:0 0 6px rgba(255,100,0,0.7)',
-                        'border-radius:50%',
-                        'pointer-events:none',
-                        'z-index:0',
-                        'animation:emberFloat ' + rnd(1000,1800) + 'ms ease-out forwards'
-                    ].join(';');
-                    card.appendChild(ep);
-                    setTimeout(function(el){ el.remove(); }, 1850, ep);
-                }
-            }, 130);
-        }
-
-        /* ── Кровь: Семья Trehkorochkin ─────────────────────── */
-        function spawnBlood(card) {
-            var interval = setInterval(function() {
-                if (!document.contains(card)) { clearInterval(interval); return; }
-                var w   = rnd(2, 5);
-                var dur = rnd(1400, 2200);
-                var p = document.createElement('div');
-                p.style.cssText = [
-                    'position:absolute',
-                    'top:0',
-                    'left:' + rnd(3, 92) + '%',
-                    'width:' + w + 'px',
-                    'height:0',
-                    'background:linear-gradient(180deg,rgba(180,0,18,0.85),rgba(110,0,10,0.5),transparent)',
-                    'border-radius:0 0 ' + (w * 2) + 'px ' + (w * 2) + 'px',
-                    'pointer-events:none',
-                    'z-index:0',
-                    'animation:bloodDrip ' + dur + 'ms ease-in forwards'
-                ].join(';');
-                card.appendChild(p);
-                setTimeout(function(el){ el.remove(); }, dur + 50, p);
-            }, 380);
-        }
-
-        /* ── Молнии: Mercenary Platoon ──────────────────────── */
-        function spawnSparks(card) {
-            var interval = setInterval(function() {
-                if (!document.contains(card)) { clearInterval(interval); return; }
-                var size = rnd(3, 7);
-                var dur  = rnd(180, 320);
-                var p = document.createElement('div');
-                p.style.cssText = [
-                    'position:absolute',
-                    'left:' + rnd(2, 96) + '%',
-                    'top:' + rnd(2, 96) + '%',
-                    'width:' + size + 'px',
-                    'height:' + size + 'px',
-                    'background:rgba(220,170,255,0.95)',
-                    'box-shadow:0 0 ' + (size*2) + 'px rgba(168,107,255,0.9),0 0 ' + (size*5) + 'px rgba(168,107,255,0.4)',
-                    'border-radius:50%',
-                    'pointer-events:none',
-                    'z-index:0',
-                    'animation:sparkFlash ' + dur + 'ms ease-out forwards'
-                ].join(';');
-                card.appendChild(p);
-                setTimeout(function(el){ el.remove(); }, dur + 20, p);
-            }, 280);
-        }
-
-        /* ── Золотая пыль: Ваша Организация ─────────────────── */
-        function spawnDust(card) {
-            var interval = setInterval(function() {
-                if (!document.contains(card)) { clearInterval(interval); return; }
-                var size = rnd(3, 6);
-                var dx   = (Math.random() < 0.5 ? -1 : 1) * rnd(10, 30);
-                var dur  = rnd(2000, 3200);
-                var p = document.createElement('div');
-                p.style.cssText = [
-                    'position:absolute',
-                    'bottom:' + rnd(5, 35) + '%',
-                    'left:' + rnd(5, 90) + '%',
-                    '--dx:' + dx + 'px',
-                    'width:' + size + 'px',
-                    'height:' + size + 'px',
-                    'background:rgba(255,' + Math.floor(rnd(170,215)) + ',0,0.85)',
-                    'box-shadow:0 0 ' + (size*2) + 'px rgba(255,185,0,0.65)',
-                    'border-radius:50%',
-                    'pointer-events:none',
-                    'z-index:0',
-                    'animation:dustRise ' + dur + 'ms ease-out forwards'
-                ].join(';');
-                card.appendChild(p);
-                setTimeout(function(el){ el.remove(); }, dur + 50, p);
-            }, 280);
-        }
-
-        /* ── Иней: S.W.A.T. ─────────────────────────────────── */
-        function spawnFrost(card) {
-            var interval = setInterval(function() {
-                if (!document.contains(card)) { clearInterval(interval); return; }
-                var size = rnd(2, 5);
-                var dx   = (Math.random() < 0.5 ? -1 : 1) * rnd(8, 25);
-                var dur  = rnd(2200, 3500);
-                var p = document.createElement('div');
-                p.style.cssText = [
-                    'position:absolute',
-                    'top:0',
-                    'left:' + rnd(2, 96) + '%',
-                    '--dx:' + dx + 'px',
-                    'width:' + size + 'px',
-                    'height:' + size + 'px',
-                    'background:rgba(' + Math.floor(rnd(80,130)) + ',185,255,0.85)',
-                    'box-shadow:0 0 ' + (size*3) + 'px rgba(30,144,255,0.7)',
-                    'border-radius:50%',
-                    'pointer-events:none',
-                    'z-index:0',
-                    'animation:frostFall ' + dur + 'ms linear forwards'
-                ].join(';');
-                card.appendChild(p);
-                setTimeout(function(el){ el.remove(); }, dur + 50, p);
-            }, 230);
-        }
-
-        /* ── Уголок-прицел для SWAT (top-left) ──────────────── */
-        function addSwatBracket(card) {
-            var tl = document.createElement('div');
-            tl.className = 'swat-tl';
-            card.appendChild(tl);
-        }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            var bounty = document.querySelector('.card-bounty');
-            var mafia  = document.querySelector('.card-mafia');
-            var merc   = document.querySelector('.card-merc');
-            var org    = document.querySelector('.card-org');
-            var swat   = document.querySelector('.card-swat');
-            if (bounty) spawnFire(bounty);
-            if (mafia)  spawnBlood(mafia);
-            if (merc)   spawnSparks(merc);
-            if (org)    spawnDust(org);
-            if (swat)   { spawnFrost(swat); addSwatBracket(swat); }
-        });
-    })();
-    </script>
+    <script src="faction-fx.js"></script>
 </body>
 </html>

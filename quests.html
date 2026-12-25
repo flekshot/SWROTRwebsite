@@ -5,232 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Доска Миссий | Rise of the Republic</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
     <!-- Firebase (compat SDK для ванильного JS без сборки) -->
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syncopate:wght@400;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="theme.css">
     <style>
-        :root {
-            --bg-dark: #0A0A1A;
-            --gold: #FFD700;
-            --amber: #FF8C00;
-            --green: #00ff88;
-            --red: #ff3860;
-            --text-main: #ffffff;
-            --nav-h: 64px;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Space Grotesk', sans-serif;
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            overflow-x: hidden;
-            line-height: 1.4;
-            padding-top: var(--nav-h);
-        }
-
-        .font-syncopate { font-family: 'Syncopate', sans-serif; }
-        .font-orbitron { font-family: 'Orbitron', sans-serif; }
-
-        /* ── Звёздный фон ─────────────────────────────────── */
-        #starfield {
-            position: fixed;
-            inset: 0;
-            z-index: -2;
-            display: block;
-        }
-
-        /* ── Сканлайны (CRT/голограмма) ───────────────────── */
-        .scanlines {
-            position: fixed;
-            inset: 0;
-            z-index: 80;
-            pointer-events: none;
-            background: repeating-linear-gradient(
-                0deg,
-                rgba(255, 215, 0, 0.02) 0px,
-                rgba(255, 215, 0, 0.02) 1px,
-                transparent 1px,
-                transparent 3px
-            );
-        }
-
-        .scan-beam {
-            position: fixed;
-            left: 0;
-            right: 0;
-            top: -20%;
-            height: 90px;
-            z-index: 80;
-            pointer-events: none;
-            background: linear-gradient(180deg, transparent, rgba(255, 215, 0, 0.05), transparent);
-            animation: scanMove 10s linear infinite;
-        }
-
-        @keyframes scanMove {
-            from { top: -20%; }
-            to { top: 115%; }
-        }
-
-        .gradient-text {
-            background: linear-gradient(90deg, var(--gold), var(--amber));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        /* ── Навигация ────────────────────────────────────── */
-        .site-nav {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%;
-            height: var(--nav-h);
-            z-index: 60;
-            display: flex;
-            align-items: center;
-            padding: 0 1.5rem;
-            border-bottom: 1px solid rgba(255, 215, 0, 0.15);
-            backdrop-filter: blur(18px);
-            background: rgba(10, 10, 26, 0.78);
-        }
-
-        .nav-inner {
-            max-width: 80rem;
-            margin: 0 auto;
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            font-family: 'Syncopate', sans-serif;
-            font-weight: 700;
-            font-size: 1rem;
-            color: var(--gold);
-            text-decoration: none;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            white-space: nowrap;
-        }
-
-        .logo-mark {
-            display: inline-block;
-            margin-right: 0.6rem;
-            font-size: 1.3rem;
-            text-shadow: 0 0 14px rgba(255, 215, 0, 0.7);
-            animation: logoSpin 14s linear infinite;
-        }
-
-        @keyframes logoSpin { to { transform: rotate(360deg); } }
-
-        .nav-links { display: flex; gap: 2.2rem; }
-
-        .nav-link {
-            position: relative;
-            color: rgba(255, 255, 255, 0.65);
-            text-decoration: none;
-            font-size: 0.9rem;
-            padding: 0.4rem 0;
-            transition: color 0.3s ease;
-        }
-
-        .nav-link::after {
-            content: '';
-            position: absolute;
-            left: 0; right: 0; bottom: -3px;
-            height: 2px;
-            background: linear-gradient(90deg, var(--gold), var(--amber));
-            box-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
-            transform: scaleX(0);
-            transform-origin: left;
-            transition: transform 0.3s ease;
-        }
-
-        .nav-link:hover { color: var(--gold); }
-        .nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
-        .nav-link.active { color: var(--gold); font-weight: 600; }
-
-        .menu-toggle {
-            display: none;
-            flex-direction: column;
-            justify-content: center;
-            gap: 5px;
-            width: 42px;
-            height: 42px;
-            padding: 0 10px;
-            background: none;
-            border: 1px solid rgba(255, 215, 0, 0.35);
-            border-radius: 2px;
-            cursor: pointer;
-        }
-
-        .menu-toggle span {
-            width: 20px;
-            height: 2px;
-            background: var(--gold);
-            transition: transform 0.3s ease, opacity 0.3s ease;
-        }
-
-        .menu-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-        .menu-toggle.open span:nth-child(2) { opacity: 0; }
-        .menu-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-        .mobile-menu {
-            position: fixed;
-            top: var(--nav-h);
-            left: 0; right: 0;
-            z-index: 55;
-            background: rgba(10, 10, 26, 0.97);
-            border-bottom: 1px solid rgba(255, 215, 0, 0.15);
-            backdrop-filter: blur(18px);
-            display: flex;
-            flex-direction: column;
-            padding: 0.5rem 1.5rem 1.25rem;
-            transform: translateY(-130%);
-            transition: transform 0.35s cubic-bezier(0.19, 1, 0.22, 1);
-        }
-
-        .mobile-menu.open { transform: translateY(0); }
-
-        .mobile-menu a {
-            color: rgba(255, 255, 255, 0.75);
-            text-decoration: none;
-            padding: 0.9rem 0.25rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-            text-transform: uppercase;
-            font-size: 0.85rem;
-            letter-spacing: 0.12em;
-        }
-
-        .mobile-menu a.active { color: var(--gold); }
-
-        @media (max-width: 767px) {
-            .nav-links { display: none; }
-            .menu-toggle { display: flex; }
-        }
-
         /* ── Sticky-панель: поиск, фильтры, Game ID ───────── */
         .toolbar {
             position: sticky;
             top: var(--nav-h);
             z-index: 40;
-            background: rgba(10, 10, 26, 0.88);
-            backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(255, 215, 0, 0.12);
+            background: var(--bg-dark);
+            border-bottom: 1px solid rgba(227, 189, 106, 0.12);
             padding: 0.7rem 1.5rem;
         }
 
         .toolbar-inner {
-            max-width: 1400px;
+            max-width: 72rem;
             margin: 0 auto;
             display: flex;
             flex-wrap: wrap;
@@ -241,12 +33,12 @@
         .search-input {
             flex: 1 1 200px;
             min-width: 160px;
-            background: rgba(255, 215, 0, 0.05);
-            border: 1px solid rgba(255, 215, 0, 0.2);
+            background: rgba(227, 189, 106, 0.05);
+            border: 1px solid rgba(227, 189, 106, 0.2);
             border-radius: 2px;
             padding: 0.65rem 0.9rem;
             color: white;
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Golos Text', sans-serif;
             font-size: 0.9rem;
             transition: all 0.3s ease;
         }
@@ -254,7 +46,6 @@
         .search-input:focus {
             outline: none;
             border-color: var(--gold);
-            box-shadow: 0 0 12px rgba(255, 215, 0, 0.2);
         }
 
         .search-input::placeholder { color: rgba(255, 255, 255, 0.35); }
@@ -266,45 +57,42 @@
             border: 1px solid rgba(255, 255, 255, 0.18);
             color: rgba(255, 255, 255, 0.6);
             padding: 0.55rem 0.9rem;
-            font-size: 0.7rem;
+            font-size: 0.85rem;
             font-weight: 700;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
             cursor: pointer;
             border-radius: 2px;
             transition: all 0.25s ease;
             min-height: 42px;
         }
 
-        .filter-btn:hover { border-color: rgba(255, 215, 0, 0.5); color: var(--gold); }
+        .filter-btn:hover { border-color: rgba(227, 189, 106, 0.5); color: var(--gold); }
 
         .filter-btn.active {
-            background: rgba(255, 215, 0, 0.12);
+            background: rgba(227, 189, 106, 0.12);
             border-color: var(--gold);
             color: var(--gold);
-            box-shadow: 0 0 12px rgba(255, 215, 0, 0.15);
         }
 
         .player-chip {
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            border: 1px solid rgba(255, 215, 0, 0.2);
-            background: rgba(255, 215, 0, 0.04);
+            border: 1px solid rgba(227, 189, 106, 0.2);
+            background: rgba(227, 189, 106, 0.04);
             padding: 0.5rem 0.8rem;
             border-radius: 2px;
-            font-size: 0.78rem;
+            font-size: 0.85rem;
             white-space: nowrap;
         }
 
-        .player-chip .chip-label { color: rgba(255, 255, 255, 0.45); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.65rem; }
-        .player-chip #player-id-display { color: var(--gold); font-size: 0.8rem; letter-spacing: 0.05em; }
+        .player-chip .chip-label { color: rgba(255, 255, 255, 0.45); font-size: 0.85rem; }
+        .player-chip #player-id-display { color: var(--gold); font-size: 0.8rem; }
 
         .player-chip button {
             background: none;
             border: none;
             color: var(--amber);
-            font-size: 0.7rem;
+            font-size: 0.85rem;
             text-transform: lowercase;
             cursor: pointer;
             text-decoration: underline;
@@ -315,53 +103,16 @@
         .player-chip button:hover { color: var(--gold); }
 
         /* ── Заголовок страницы ───────────────────────────── */
-        .page-header {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 3.5rem 2rem 2.5rem;
-            position: relative;
-            z-index: 10;
-        }
-
-        .page-header .eyebrow {
-            display: block;
-            color: var(--gold);
-            font-weight: 700;
-            letter-spacing: 0.4em;
-            text-transform: uppercase;
-            font-size: 0.6rem;
-            margin-bottom: 1rem;
-        }
-
-        .page-header h1 {
-            font-family: 'Syncopate', sans-serif;
-            font-size: clamp(2.4rem, 9vw, 6rem);
-            font-weight: 700;
-            line-height: 0.9;
-            letter-spacing: -0.02em;
-            text-transform: uppercase;
-            margin-bottom: 1.2rem;
-        }
-
         .counter-line {
             font-size: 0.85rem;
             color: var(--gold);
-            letter-spacing: 0.12em;
-            margin-bottom: 1rem;
-            text-shadow: 0 0 16px rgba(255, 215, 0, 0.4);
-        }
-
-        .page-header p {
-            font-size: 0.95rem;
-            color: rgba(255, 255, 255, 0.75);
-            max-width: 560px;
-            line-height: 1.6;
+            margin-top: 1.25rem;
         }
 
         /* ── Карточки миссий ──────────────────────────────── */
         .mission-section {
-            padding: 0 2rem 4rem;
-            max-width: 1400px;
+            padding: 0 1.5rem 4rem;
+            max-width: 75rem;
             margin: 0 auto;
             position: relative;
             z-index: 10;
@@ -374,58 +125,33 @@
             padding-bottom: 3rem;
         }
 
-        /* мерцающий "голографический" бордер */
-        @keyframes holoFlicker {
-            0%, 100% { border-color: rgba(255, 215, 0, 0.16); }
-            46% { border-color: rgba(255, 215, 0, 0.28); }
-            48% { border-color: rgba(255, 215, 0, 0.1); }
-            50% { border-color: rgba(255, 215, 0, 0.3); }
-            54% { border-color: rgba(255, 215, 0, 0.2); }
-        }
-
         .mission-card {
-            background: rgba(14, 14, 32, 0.72);
-            border: 1px solid rgba(255, 215, 0, 0.16);
+            background: var(--surface);
+            border: 1px solid rgba(227, 189, 106, 0.16);
             padding: 1.8rem;
             position: relative;
-            backdrop-filter: blur(10px);
             display: flex;
             flex-direction: column;
             overflow: hidden;
             border-radius: 3px;
             transition: transform 0.4s cubic-bezier(0.2, 1, 0.3, 1), box-shadow 0.4s ease, background 0.4s ease;
-            animation: holoFlicker 4s infinite;
-        }
-
-        .mission-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%;
-            height: 2px;
-            background: linear-gradient(90deg, var(--gold), var(--amber));
-            transform: scaleX(0);
-            transform-origin: left;
-            transition: transform 0.4s cubic-bezier(0.2, 1, 0.3, 1);
         }
 
         .mission-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(255, 215, 0, 0.08);
-            background: rgba(18, 18, 40, 0.85);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(227, 189, 106, 0.08);
+            background: var(--surface-hover);
         }
-
-        .mission-card:hover::before { transform: scaleX(1); }
 
         .mission-card.is-completed { opacity: 0.55; }
 
         /* подсветка обновлённой карточки */
         @keyframes cardFlash {
-            0% { box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.75), 0 0 40px rgba(255, 215, 0, 0.3); }
+            0% { box-shadow: 0 0 0 2px rgba(227, 189, 106, 0.75), 0 0 40px rgba(227, 189, 106, 0.3); }
             100% { box-shadow: 0 0 0 0 transparent; }
         }
 
-        .card-updated { animation: holoFlicker 4s infinite, cardFlash 1.4s ease-out; }
+        .card-updated { animation: cardFlash 1.4s ease-out; }
 
         .mission-header {
             display: flex;
@@ -436,25 +162,21 @@
         }
 
         .difficulty-badge {
-            background: rgba(255, 215, 0, 0.08);
+            background: rgba(227, 189, 106, 0.08);
             color: var(--gold);
             padding: 0.4rem 0.8rem;
             border-radius: 2px;
-            font-size: 0.62rem;
+            font-size: 0.85rem;
             font-weight: 700;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            border: 1px solid rgba(255, 215, 0, 0.25);
+            border: 1px solid rgba(227, 189, 106, 0.25);
         }
 
         .status-badge {
             display: flex;
             align-items: center;
             gap: 7px;
-            font-size: 0.66rem;
+            font-size: 0.85rem;
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
             text-align: right;
         }
 
@@ -467,28 +189,26 @@
         }
 
         .status-available { color: var(--green); }
-        .status-available .status-dot { background: var(--green); box-shadow: 0 0 10px var(--green); }
+        .status-available .status-dot { background: var(--green); }
 
         .status-locked { color: var(--red); }
-        .status-locked .status-dot { background: var(--red); box-shadow: 0 0 10px var(--red); }
+        .status-locked .status-dot { background: var(--red); }
 
         .status-expired { color: var(--amber); }
-        .status-expired .status-dot { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+        .status-expired .status-dot { background: var(--amber); }
 
         .status-pending { color: var(--gold); }
-        .status-pending .status-dot { background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+        .status-pending .status-dot { background: var(--gold); }
 
         .status-completed { color: rgba(255, 255, 255, 0.45); }
         .status-completed .status-dot { background: rgba(255, 255, 255, 0.45); }
 
         .mission-title {
-            font-family: 'Syncopate', sans-serif;
+            font-family: 'Oswald', sans-serif;
             font-size: 1.15rem;
             font-weight: 700;
             color: white;
             margin-bottom: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: -0.02em;
         }
 
         .mission-description {
@@ -503,7 +223,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-top: 1px solid rgba(255, 215, 0, 0.12);
+            border-top: 1px solid rgba(227, 189, 106, 0.12);
             padding-top: 1rem;
             margin-bottom: 0.9rem;
         }
@@ -511,25 +231,21 @@
         .mission-reward { display: flex; flex-direction: column; gap: 4px; }
 
         .reward-label {
-            font-size: 0.62rem;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
+            font-size: 0.85rem;
             color: rgba(255, 255, 255, 0.4);
         }
 
         .reward-value {
-            font-family: 'Orbitron', sans-serif;
+            font-family: inherit;
             color: var(--gold);
             font-weight: 700;
             font-size: 0.85rem;
-            letter-spacing: 0.03em;
         }
 
         .lock-timer {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.68rem;
+            font-family: inherit;
+            font-size: 0.85rem;
             color: rgba(255, 255, 255, 0.5);
-            letter-spacing: 0.08em;
             text-align: right;
         }
 
@@ -541,41 +257,35 @@
             padding: 0.7rem 1.2rem;
             min-height: 48px;
             border: 1px solid;
-            font-size: 0.75rem;
+            font-size: 0.85rem;
             font-weight: 700;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
             cursor: pointer;
             transition: all 0.3s ease;
             flex: 1;
             text-align: center;
             background: transparent;
             border-radius: 2px;
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Golos Text', sans-serif;
         }
 
         .btn-primary {
             color: var(--gold);
             border-color: var(--gold);
-            background: rgba(255, 215, 0, 0.06);
+            background: rgba(227, 189, 106, 0.06);
         }
 
         .btn-primary:hover {
-            background: rgba(255, 215, 0, 0.16);
-            box-shadow: 0 0 16px rgba(255, 215, 0, 0.3);
-            transform: translateY(-2px);
+            background: rgba(227, 189, 106, 0.16);
         }
 
         .btn-success {
             color: var(--green);
             border-color: var(--green);
-            background: rgba(0, 255, 136, 0.05);
+            background: rgba(111, 199, 154, 0.05);
         }
 
         .btn-success:hover {
-            background: rgba(0, 255, 136, 0.14);
-            box-shadow: 0 0 16px rgba(0, 255, 136, 0.3);
-            transform: translateY(-2px);
+            background: rgba(111, 199, 154, 0.14);
         }
 
         .btn-ghost {
@@ -594,7 +304,7 @@
 
         .btn-pending {
             color: var(--gold);
-            border-color: rgba(255, 215, 0, 0.4);
+            border-color: rgba(227, 189, 106, 0.4);
             cursor: default;
         }
 
@@ -603,10 +313,8 @@
             text-align: center;
             padding: 3rem 1rem;
             color: rgba(255, 255, 255, 0.4);
-            border: 1px dashed rgba(255, 215, 0, 0.2);
+            border: 1px dashed rgba(227, 189, 106, 0.2);
             border-radius: 3px;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
             font-size: 0.8rem;
         }
 
@@ -618,7 +326,6 @@
             align-items: center;
             justify-content: center;
             background: rgba(5, 5, 15, 0.85);
-            backdrop-filter: blur(10px);
             z-index: 1000;
             padding: 1.5rem;
         }
@@ -626,15 +333,13 @@
         .mission-modal.active { display: flex; }
 
         .modal-content {
-            background: rgba(12, 12, 30, 0.95);
-            border: 1px solid rgba(255, 215, 0, 0.3);
-            backdrop-filter: blur(20px);
+            background: var(--surface);
+            border: 1px solid rgba(227, 189, 106, 0.3);
             padding: 2.2rem;
             max-width: 480px;
             width: 100%;
             position: relative;
             border-radius: 3px;
-            animation: holoFlicker 4s infinite;
         }
 
         .modal-close {
@@ -642,7 +347,7 @@
             top: 1.2rem;
             right: 1.2rem;
             background: none;
-            border: 1px solid rgba(255, 215, 0, 0.25);
+            border: 1px solid rgba(227, 189, 106, 0.25);
             font-size: 1.4rem;
             color: var(--gold);
             cursor: pointer;
@@ -657,18 +362,14 @@
 
         .modal-close:hover {
             border-color: var(--gold);
-            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
-            transform: rotate(90deg);
         }
 
         .modal-title {
-            font-family: 'Syncopate', sans-serif;
+            font-family: 'Oswald', sans-serif;
             font-size: 1.4rem;
             font-weight: 700;
             color: white;
             margin-bottom: 1rem;
-            text-transform: uppercase;
-            letter-spacing: -0.02em;
             padding-right: 3rem;
         }
 
@@ -687,19 +388,17 @@
             color: var(--gold);
             margin-bottom: 0.5rem;
             font-weight: 700;
-            font-size: 0.75rem;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
+            font-size: 0.85rem;
         }
 
         .form-group input,
         .form-group textarea {
-            background: rgba(255, 215, 0, 0.05);
-            border: 1px solid rgba(255, 215, 0, 0.25);
+            background: rgba(227, 189, 106, 0.05);
+            border: 1px solid rgba(227, 189, 106, 0.25);
             border-radius: 2px;
             padding: 0.8rem;
             color: white;
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Golos Text', sans-serif;
             font-size: 0.95rem;
             transition: all 0.3s ease;
             resize: vertical;
@@ -709,8 +408,7 @@
         .form-group textarea:focus {
             outline: none;
             border-color: var(--gold);
-            background: rgba(255, 215, 0, 0.08);
-            box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+            background: rgba(227, 189, 106, 0.08);
         }
 
         .modal-buttons { display: flex; gap: 1rem; margin-top: 0.5rem; }
@@ -721,9 +419,7 @@
             min-height: 48px;
             border: 1px solid;
             font-weight: 700;
-            text-transform: uppercase;
-            font-size: 0.72rem;
-            letter-spacing: 0.1em;
+            font-size: 0.85rem;
             cursor: pointer;
             transition: all 0.3s ease;
             border-radius: 2px;
@@ -733,12 +429,11 @@
         .modal-buttons .btn-primary {
             color: var(--gold);
             border-color: var(--gold);
-            background: rgba(255, 215, 0, 0.06);
+            background: rgba(227, 189, 106, 0.06);
         }
 
         .modal-buttons .btn-primary:hover {
-            background: rgba(255, 215, 0, 0.16);
-            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+            background: rgba(227, 189, 106, 0.16);
         }
 
         .modal-buttons .btn-secondary {
@@ -764,12 +459,10 @@
             padding: 7px 12px;
             border: 1px solid rgba(255, 255, 255, 0.15);
             border-radius: 2px;
-            background: rgba(10, 10, 26, 0.85);
-            backdrop-filter: blur(10px);
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.6rem;
+            background: var(--bg-dark);
+            font-family: inherit;
+            font-size: 0.85rem;
             font-weight: 700;
-            letter-spacing: 0.2em;
             color: rgba(255, 255, 255, 0.5);
         }
 
@@ -781,18 +474,17 @@
         }
 
         @keyframes livePulse {
-            0% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.55); }
-            70% { box-shadow: 0 0 0 8px rgba(0, 255, 136, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0); }
+            from { box-shadow: 0 0 0 0 rgba(111, 199, 154, 0.6); }
+            70%, to { box-shadow: 0 0 0 9px rgba(111, 199, 154, 0); }
         }
 
-        #live-indicator.online { border-color: rgba(0, 255, 136, 0.4); color: var(--green); }
-        #live-indicator.online .live-dot { background: var(--green); animation: livePulse 1.6s infinite; }
+        #live-indicator.online { border-color: rgba(111, 199, 154, 0.4); color: var(--green); }
+        #live-indicator.online .live-dot { background: var(--green); animation: livePulse 1.8s infinite; }
 
-        #live-indicator.local { border-color: rgba(255, 140, 0, 0.4); color: var(--amber); }
+        #live-indicator.local { border-color: rgba(217, 145, 74, 0.4); color: var(--amber); }
         #live-indicator.local .live-dot { background: var(--amber); }
 
-        #live-indicator.offline { border-color: rgba(255, 56, 96, 0.4); color: var(--red); }
+        #live-indicator.offline { border-color: rgba(224, 101, 111, 0.4); color: var(--red); }
         #live-indicator.offline .live-dot { background: var(--red); }
 
         /* ── Toast-уведомления ────────────────────────────── */
@@ -820,14 +512,12 @@
         }
 
         .toast {
-            background: rgba(12, 12, 30, 0.95);
-            border: 1px solid rgba(255, 215, 0, 0.25);
+            background: var(--surface);
+            border: 1px solid rgba(227, 189, 106, 0.25);
             border-left-width: 3px;
             padding: 0.85rem 1.1rem;
             font-size: 0.85rem;
-            letter-spacing: 0.03em;
             color: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
             border-radius: 2px;
             animation: toastIn 0.3s ease;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -838,46 +528,22 @@
         .toast.error { border-left-color: var(--red); }
         .toast.info { border-left-color: var(--gold); }
 
-        /* ── Футер ────────────────────────────────────────── */
-        footer {
-            text-align: center;
-            padding: 2rem;
-            color: rgba(255, 215, 0, 0.4);
-            border-top: 1px solid rgba(255, 215, 0, 0.12);
-            position: relative;
-            z-index: 10;
-            font-size: 0.8rem;
-            letter-spacing: 0.1em;
-        }
-
         /* ── Мобильная оптимизация ────────────────────────── */
         @media (max-width: 640px) {
             #mission-list { grid-template-columns: 1fr; gap: 1.2rem; }
             .mission-card { padding: 1.4rem; }
-            .page-header { padding: 2.5rem 1.25rem 1.75rem; }
             .mission-section { padding: 0 1.25rem 3rem; }
             .toolbar { padding: 0.6rem 1.25rem; }
             .player-chip { flex: 1 1 100%; justify-content: space-between; }
         }
 
-        /* на touch-устройствах убираем hover-подъёмы */
-        @media (hover: none) {
-            .mission-card:hover { transform: none; }
-            .btn-primary:hover, .btn-success:hover { transform: none; }
-        }
     </style>
 </head>
 <body>
-    <!-- Звёздный фон -->
-    <canvas id="starfield"></canvas>
-    <!-- Сканлайн-эффект -->
-    <div class="scanlines"></div>
-    <div class="scan-beam"></div>
-
     <!-- Навигация -->
     <nav class="site-nav">
         <div class="nav-inner">
-            <a href="index.html" class="logo"><span class="logo-mark">✦</span>Городской Ивент</a>
+            <a href="index.html" class="logo">Городской Ивент</a>
             <div class="nav-links">
                 <a href="index.html" class="nav-link">Главная</a>
                 <a href="quests.html" class="nav-link active">Миссии</a>
@@ -886,21 +552,8 @@
                 <a href="sector3.html" class="nav-link">Фракции</a>
                 <a href="sector4.html" class="nav-link">FAQ</a>
             </div>
-            <button id="menu-toggle" class="menu-toggle" aria-label="Меню">
-                <span></span><span></span><span></span>
-            </button>
         </div>
     </nav>
-
-    <!-- Мобильное меню -->
-    <div id="mobile-menu" class="mobile-menu">
-        <a href="index.html">Главная</a>
-        <a href="quests.html" class="active">Миссии</a>
-        <a href="sector1.html">Карта</a>
-        <a href="sector2.html">Гайды</a>
-        <a href="sector3.html">Фракции</a>
-        <a href="sector4.html">FAQ</a>
-    </div>
 
     <!-- Sticky-панель: поиск + фильтры + Game ID -->
     <div class="toolbar">
@@ -913,18 +566,17 @@
             </div>
             <div class="player-chip">
                 <span class="chip-label">Ваш ID:</span>
-                <span id="player-id-display" class="font-orbitron">не задан</span>
+                <span id="player-id-display" class="font-label">не задан</span>
                 <button id="change-id-btn" type="button">сменить</button>
             </div>
         </div>
     </div>
 
     <!-- Заголовок -->
-    <header class="page-header hero-reveal">
-        <span class="eyebrow">// Система заданий · Rise of the Republic</span>
-        <h1>ДОСКА <span class="gradient-text">МИССИЙ</span></h1>
-        <div id="mission-counter" class="counter-line font-orbitron">— доступно · — занято · — всего</div>
-        <p>Введи свой Game ID и бери задания. Доска общая для всего сервера — статусы миссий обновляются у всех игроков в реальном времени.</p>
+    <header class="page-head wrap">
+        <h1>Доска миссий</h1>
+        <p>Введи свой Game ID и бери задания. Доска общая для всего сервера: статусы миссий обновляются у всех игроков сразу.</p>
+        <div id="mission-counter" class="counter-line font-label"></div>
     </header>
 
     <!-- Список миссий -->
@@ -973,22 +625,19 @@
     <!-- LIVE-индикатор -->
     <div id="live-indicator">
         <span class="live-dot"></span>
-        <span id="live-label">СВЯЗЬ...</span>
+        <span id="live-label">Связь...</span>
     </div>
 
     <!-- Toast-уведомления -->
     <div id="toast-container"></div>
 
     <!-- Футер -->
-    <footer>
-        <p>© 2026 Система Миссий | Rise of the Republic — да пребудет с тобой Сила</p>
-    </footer>
+    <footer class="site-footer">Rise of the Republic · Городской ивент</footer>
 
     <script src="mission.js"></script>
     <script>
         // ─────────────────────── Система миссий ─────────────────────
-        // (звёздный фон, мобильное меню, спидеры,
-        //  Lenis и hero-анимации подключает theme.js)
+        // (звёздный фон и мобильное меню подключает theme.js)
         (function () {
             if (!window.MissionService) return;
 
@@ -1061,27 +710,27 @@
 
             // ── рендер ──
             const statusBadge = (m) => {
-                if (m.status === 'completed') return `<span class="status-badge status-completed"><span class="status-dot"></span><span>ВЫПОЛНЕНО</span></span>`;
-                if (m.status === 'pending') return `<span class="status-badge status-pending"><span class="status-dot"></span><span>НА ПРОВЕРКЕ</span></span>`;
+                if (m.status === 'completed') return `<span class="status-badge status-completed"><span class="status-dot"></span><span>Выполнено</span></span>`;
+                if (m.status === 'pending') return `<span class="status-badge status-pending"><span class="status-dot"></span><span>На проверке</span></span>`;
                 if (m.status === 'locked') {
-                    if (isExpired(m)) return `<span class="status-badge status-expired"><span class="status-dot"></span><span>ПРОСРОЧЕНО${m.lockedBy ? ' / ' + esc(m.lockedBy) : ''}</span></span>`;
-                    return `<span class="status-badge status-locked"><span class="status-dot"></span><span>ЗАНЯТО${m.lockedBy ? ' / ' + esc(m.lockedBy) : ''}</span></span>`;
+                    if (isExpired(m)) return `<span class="status-badge status-expired"><span class="status-dot"></span><span>Просрочено${m.lockedBy ? ' / ' + esc(m.lockedBy) : ''}</span></span>`;
+                    return `<span class="status-badge status-locked"><span class="status-dot"></span><span>Занято${m.lockedBy ? ' / ' + esc(m.lockedBy) : ''}</span></span>`;
                 }
-                return `<span class="status-badge status-available"><span class="status-dot"></span><span>ДОСТУПНО</span></span>`;
+                return `<span class="status-badge status-available"><span class="status-dot"></span><span>Доступно</span></span>`;
             };
 
             const actionButtons = (m, ownerId) => {
                 const isOwner = m.lockedBy && m.lockedBy === ownerId;
-                if (m.status === 'completed') return `<button class="btn btn-disabled" disabled>ВЫПОЛНЕНО</button>`;
-                if (m.status === 'pending') return `<button class="btn btn-pending" disabled>НА ПРОВЕРКЕ У GM</button>`;
+                if (m.status === 'completed') return `<button class="btn btn-disabled" disabled>Выполнено</button>`;
+                if (m.status === 'pending') return `<button class="btn btn-pending" disabled>На проверке у GM</button>`;
                 if (m.status === 'locked') {
                     if (isOwner) {
-                        return `<button data-complete="${esc(m.id)}" class="btn btn-success">ПОДТВЕРДИТЬ</button>
+                        return `<button data-complete="${esc(m.id)}" class="btn btn-success">Подтвердить</button>
                                 <button data-release="${esc(m.id)}" class="btn btn-ghost" title="Отказаться от миссии">✕</button>`;
                     }
-                    return `<button class="btn btn-disabled" disabled>ЗАНЯТО</button>`;
+                    return `<button class="btn btn-disabled" disabled>Занято</button>`;
                 }
-                return `<button data-take="${esc(m.id)}" class="btn btn-primary">ПРИНЯТЬ</button>`;
+                return `<button data-take="${esc(m.id)}" class="btn btn-primary">Принять</button>`;
             };
 
             const render = () => {
@@ -1108,11 +757,11 @@
                 } else {
                     filtered.forEach((m) => {
                         const card = document.createElement('div');
-                        card.className = 'mission-card' + (m.status === 'completed' ? ' is-completed' : '');
+                        card.className = 'mission-card shimmer' + (initialRender ? ' rise' : '') + (m.status === 'completed' ? ' is-completed' : '');
                         card.dataset.missionId = m.id;
 
                         const timerHtml = (m.status === 'locked' || m.status === 'pending') && m.lockedAt
-                            ? `<div class="lock-timer ${isExpired(m) ? 'expired' : ''}">⏱ Занято ${fmtAgo(m.lockedAt)}</div>`
+                            ? `<div class="lock-timer ${isExpired(m) ? 'expired' : ''}">Занято ${fmtAgo(m.lockedAt)}</div>`
                             : '';
 
                         card.innerHTML = `
@@ -1137,6 +786,7 @@
                         if (!initialRender && prevSignatures[m.id] && prevSignatures[m.id] !== sig) {
                             card.classList.add('card-updated');
                         }
+                        if (initialRender) card.style.animationDelay = `${listEl.children.length * 80}ms`;
                         listEl.appendChild(card);
                     });
                 }
@@ -1144,10 +794,7 @@
                 prevSignatures = {};
                 missions.forEach((m) => { prevSignatures[m.id] = signature(m); });
 
-                if (initialRender && filtered.length && window.gsap) {
-                    gsap.from('.mission-card', { y: 30, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out', clearProps: 'all' });
-                }
-                initialRender = false;
+                if (missions.length) initialRender = false;
             };
 
             // ── действия ──
@@ -1234,7 +881,7 @@
                 closeIdModal();
                 showToast(`Game ID сохранён: ${value}`, 'success');
                 if (lockTarget) doLock(lockTarget, value);
-                render(); // кнопки "ПОДТВЕРДИТЬ" могли смениться
+                render(); // кнопки "Подтвердить" могли смениться
             });
 
             completeForm.addEventListener('submit', (event) => {
@@ -1285,13 +932,13 @@
             MissionService.onConnectionChange((conn) => {
                 liveIndicator.classList.remove('online', 'offline', 'local');
                 liveIndicator.classList.add(conn);
-                liveLabel.textContent = conn === 'online' ? 'LIVE' : (conn === 'local' ? 'LOCAL' : 'OFFLINE');
+                liveLabel.textContent = conn === 'online' ? 'На связи' : (conn === 'local' ? 'Локально' : 'Нет связи');
                 liveIndicator.title = conn === 'local'
                     ? 'Firebase не настроен — данные хранятся только в этом браузере'
                     : (conn === 'online' ? 'Подключено к серверу' : 'Нет соединения с сервером');
             });
 
-            // таймеры "Занято X мин назад" и статус ПРОСРОЧЕНО
+            // таймеры "Занято X мин назад" и статус Просрочено
             setInterval(() => {
                 if (missions.some((m) => m.status === 'locked' || m.status === 'pending')) render();
             }, 30000);

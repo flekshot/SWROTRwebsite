@@ -5,51 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Часто Задаваемые Вопросы | Rise of the Republic</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syncopate:wght@400;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="theme.css">
     <style>
-        .glass-card { cursor: pointer; }
-
-        .faq-question {
-            color: var(--gold);
-            font-weight: 600;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .faq-question .faq-plus {
-            font-size: 20px;
-            color: var(--amber);
-            transition: transform 0.3s ease;
-        }
-
-        .glass-card.active .faq-plus {
-            transform: rotate(45deg);
-        }
-
-        .faq-answer {
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 14px;
-            line-height: 1.6;
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.3s ease;
-        }
-
-        .glass-card.active .faq-answer {
-            max-height: 300px;
-        }
+        .faq { max-width: 52rem; }
+        .faq summary { padding: 1.25rem 1.5rem; font-weight: 600; cursor: pointer; }
+        .faq summary:hover { color: var(--gold); }
+        .faq p { padding: 0 1.5rem 1.4rem; color: var(--text-soft); }
     </style>
 </head>
 <body class="antialiased">
     <nav class="site-nav">
         <div class="nav-inner">
-            <a href="index.html" class="logo"><span class="logo-mark">✦</span>Городской Ивент</a>
+            <a href="index.html" class="logo">Городской Ивент</a>
             <div class="nav-links">
                 <a href="index.html" class="nav-link">Главная</a>
                 <a href="quests.html" class="nav-link">Миссии</a>
@@ -61,96 +29,54 @@
         </div>
     </nav>
 
-    <header class="relative min-h-screen flex items-center justify-center px-8 overflow-hidden pt-24">
-        <div class="absolute inset-0 z-0">
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] border border-yellow-400/[0.04] rounded-full"></div>
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[60vw] border border-white/[0.02] rounded-full"></div>
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[40vw] h-[40vw] border border-yellow-400/[0.06] rounded-full"></div>
-        </div>
-
-        <div class="max-w-7xl mx-auto w-full relative z-10">
-            <div class="grid grid-cols-12 gap-8">
-                <div class="col-span-12 lg:col-span-4 hero-reveal">
-                    <div class="space-y-12">
-                        <div>
-                            <span class="text-yellow-400 font-bold tracking-[0.4em] uppercase text-[9px] mb-4 block">// FAQ</span>
-                            <p class="text-lg text-neutral-300 leading-relaxed">
-                                Найдите ответы на часто задаваемые вопросы о мероприятии.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-span-12 lg:col-span-8 text-center lg:text-right hero-reveal">
-                    <h1 class="font-syncopate text-[clamp(4rem,16vw,12rem)] font-bold leading-[0.75] tracking-tighter mb-4">
-                        ОТВЕТЫ<br>
-                        <span class="gradient-text">НА ВОПРОСЫ</span>
-                    </h1>
-                </div>
-            </div>
-        </div>
+    <header class="page-head wrap">
+        <h1>Ответы на вопросы</h1>
+        <p>То, о чём чаще всего спрашивают перед ивентом.</p>
     </header>
 
-    <section class="py-24 md:py-32 px-8">
-        <div class="max-w-4xl mx-auto">
+    <section>
+        <div class="wrap">
             <div class="space-y-4">
-                <div class="glass-card p-8 section-reveal" onclick="this.classList.toggle('active')">
-                    <div class="faq-question">
-                        <span>Что может делать мой персонаж?</span>
-                        <span class="faq-plus">+</span>
-                    </div>
-                    <div class="faq-answer">
+                <details class="card faq">
+                    <summary>Что может делать мой персонаж?</summary>
+                    <p>
                         Ваш персонаж может взаимодействовать с другими участниками, выполнять миссии, исследовать мир, вступать в организации и фракции, участвовать в различных событиях и активностях в зависимости от желания игрока.
                         Торговля, производство, вы можете отыгровать практически любую роль в обществе. Главная соблюдать правила приличия.
-                    </div>
-                </div>
+                    </p>
+                </details>
 
-                <div class="glass-card p-8 section-reveal" onclick="this.classList.toggle('active')">
-                    <div class="faq-question">
-                        <span>Как получить доступ к организациям?</span>
-                        <span class="faq-plus">+</span>
-                    </div>
-                    <div class="faq-answer">
+                <details class="card faq">
+                    <summary>Как получить доступ к организациям?</summary>
+                    <p>
                         Доступ к организациям и фракциям можно получить через внутриигровые задания, выполнение миссий или вступление по приглашению от существующих членов организации.
-                    </div>
-                </div>
+                    </p>
+                </details>
 
-                <div class="glass-card p-8 section-reveal" onclick="this.classList.toggle('active')">
-                    <div class="faq-question">
-                        <span>Какие правила для взаимодействия между игроками?</span>
-                        <span class="faq-plus">+</span>
-                    </div>
-                    <div class="faq-answer">
+                <details class="card faq">
+                    <summary>Какие правила для взаимодействия между игроками?</summary>
+                    <p>
                         Самая главная - не нарушать основные правила сервера такие как ликбезы и своды правил написанные в дискорде сервера. А так - не мешайте другим игрокам наслаждаться мероприятием.
-                    </div>
-                </div>
+                    </p>
+                </details>
 
-                <div class="glass-card p-8 section-reveal" onclick="this.classList.toggle('active')">
-                    <div class="faq-question">
-                        <span>Могу ли я создавать свои миссии?</span>
-                        <span class="faq-plus">+</span>
-                    </div>
-                    <div class="faq-answer">
+                <details class="card faq">
+                    <summary>Могу ли я создавать свои миссии?</summary>
+                    <p>
                         Да, вы можете создавать свои собственные миссии или события, но для этого необходимо согласовать их с организаторами мероприятия, чтобы они соответствовали общей тематике и правилам.
-                    </div>
-                </div>
+                    </p>
+                </details>
 
-                <div class="glass-card p-8 section-reveal" onclick="this.classList.toggle('active')">
-                    <div class="faq-question">
-                        <span>Как связаться с организаторами?</span>
-                        <span class="faq-plus">+</span>
-                    </div>
-                    <div class="faq-answer">
+                <details class="card faq">
+                    <summary>Как связаться с организаторами?</summary>
+                    <p>
                         Вы можете связаться через тикеты в системе поддержки или отправить личное сообщение используя команду /pm и так же через категорию чата "личные сообщение"
-                    </div>
-                </div>
+                    </p>
+                </details>
             </div>
         </div>
     </section>
 
-    <footer class="site-footer">
-        <div class="footer-credit">Rise of the Republic™ • Городской Ивент</div>
-    </footer>
+    <footer class="site-footer">Rise of the Republic · Городской ивент</footer>
 
     <script src="script.js"></script>
     <script src="theme.js"></script>
