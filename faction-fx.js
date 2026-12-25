@@ -1,6 +1,6 @@
 /* ============================================================
    Эффекты карточек фракций (sector3.html).
-   Тип задаётся атрибутом data-fx: fire, blood, sparks, dust, frost.
+   Тип задаётся атрибутом data-fx: fire, blood, sparks, dust, frost, ascend.
    Один canvas на карточку; рисуется, только пока карточка на экране.
    ============================================================ */
 (function () {
@@ -79,6 +79,23 @@
             draw: (ctx, p, k) => {
                 ctx.globalAlpha = Math.sin(k * Math.PI);
                 dot(ctx, p, `hsl(${p.hue}, 95%, 70%)`, p.r, 3);
+            }
+        },
+        ascend: {
+            // шевроны, поднимающиеся вверх: рост организации
+            rate: 7,
+            make: (w, h) => ({ x: rnd(0, w), y: h + 10, vx: 0, vy: rnd(-95, -45), r: rnd(5, 11), life: rnd(3, 5), hue: rnd(200, 225) }),
+            draw: (ctx, p, k) => {
+                ctx.globalAlpha = Math.sin(k * Math.PI) * 0.55;
+                ctx.strokeStyle = `hsl(${p.hue}, 60%, 80%)`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (const dy of [0, p.r * 0.8]) {
+                    ctx.moveTo(p.x - p.r, p.y + dy + p.r * 0.6);
+                    ctx.lineTo(p.x, p.y + dy);
+                    ctx.lineTo(p.x + p.r, p.y + dy + p.r * 0.6);
+                }
+                ctx.stroke();
             }
         },
         frost: {

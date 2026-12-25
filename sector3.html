@@ -26,6 +26,16 @@
         .faction .icon { width: 2rem; height: 2rem; flex: none; }
         .fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
+        /* широкая карточка с историей */
+        .story p + p { margin-top: 0.75rem; }
+        @media (min-width: 1024px) {
+            .faction-wide { flex-direction: row; }
+            .faction-wide img { width: 38%; height: auto; min-height: 100%; }
+            .faction-wide .faction-body { padding: 2rem; }
+            .faction-wide h3 { font-size: 2rem; }
+            .faction-wide .icon { width: 2.75rem; height: 2.75rem; }
+        }
+
         /* мигалки: плавный перелив красного в синий */
         .fx-police::before {
             content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -82,6 +92,19 @@
     <section id="factions" class="wrap" style="scroll-margin-top: 6rem;">
         <h2 class="section-title mb-6">Фракции</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <article id="pmc" class="card faction faction-wide md:col-span-2 lg:col-span-3" data-fx="ascend" style="--c: #b9c7dc;">
+                <img src="images/industrial_zone.png" alt="" loading="lazy">
+                <div class="faction-body">
+                    <h3><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M179.3 38.94C154.7 77.7 142.7 139.7 168.4 185.9l-16.3 9.2c-6.7-11.9-11.2-24.4-13.9-37.2c-34.5-6.3-69.42-7.5-104.98-2.1c34.07 10.1 52.77 23.7 76.68 46.7c-26.82 9.7-60.25 30.2-92.93 70.2c35.47-8.8 64.83-11.5 89.43-6.3c-36.94 22.5-64.06 56.1-88.34 114.1c35.9-17.2 64.89-18.8 102.94-18.8c-23.07 32.7-35.27 77.2-36.31 112.8c24.51-26 57.61-60.2 87.21-79c3 29.9 15 58.3 35.9 85.3c-.2-43.9 10.3-88.3 31.6-133.4c-18.8 9-32.4 18.1-49.9 29.3c6.2-27.9 12.4-55.8 18.7-83.7c-23.3 2.4-39 10-60.5 18.5c16.3-33.1 32.7-66.1 49.1-99.2l16.8 8.3l-28.4 57.4c18.4-4.4 28.7-4.1 45.7-1.3c-4.5 20.4-9 40.7-13.6 61c65.3-36.2 148.3-45.9 226.7-50c7.6-12.9 13.8-24.2 18.8-34.8l-6.3-24.4l-24.4 30.8l-7.8-27.5l-22.5 29.2l-7.5-26.1l-23.9 31.5l-7.7-28.2l-23.8 31.4l1.2-41.1l22.6-42.7l7.6 28.3l23.9-31.5l7.6 28.2l23.5-30l6.5 26.9l24.5-30.8l7.8 27.5l24.6-32c2.3-10.8 4.6-22.4 7.4-35.7c-55.5-3.7-106.3 4.8-154 9.8c-38-20.8-80.8-26.8-121.9-18.5c-13.6-29.69-27.2-59.38-40.9-89.06M325.5 158.3c-4.5 14.2-13 18.3-24.7 20.6c-16.1-4.4-28.3-15.5-34.4-30.2c20.4-3.8 42.4 3.4 59.1 9.6"/></svg>ЧВК</h3>
+                    <p class="kind">Частная военная компания, самая быстрорастущая сила города</p>
+                    <div class="story text-soft">
+                        <p>Всё началось с дюжины ветеранов, которые после службы остались без контракта и сняли пустой ангар в Индустриальной зоне. Первым заказом была охрана одного склада. За ночь его пытались взять трижды, и утром склад стоял на месте.</p>
+                        <p>После этого к ангару потянулись люди: бывшие военные, штурмовики, пилоты, охотники, уставшие работать в одиночку. Берут не всех. Новичок проходит отбор, где важны сила, выдержка и умение держать строй, и до конца доходит примерно один из десяти.</p>
+                        <p>Теперь ЧВК растёт быстрее любой организации Корусанта. Банды обходят её посты стороной, полиция делает вид, что всё законно, а корпорации спорят, кто первым подпишет с ней контракт.</p>
+                    </div>
+                    <p class="sponsors"><span>Спонсоры:</span> <a href="#kuat">Kuat Drive Yards</a>, <a href="#sorosuub">SoroSuub</a></p>
+                </div>
+            </article>
             <article id="bounty" class="card faction fx-fire" data-fx="fire" style="--c: #f07a68;">
                 <img src="images/free_sector.png" alt="" loading="lazy">
                 <div class="faction-body">
@@ -190,7 +213,7 @@
                 <p class="slogan">«Мы строим то, что вас защищает»</p>
                 <p class="text-soft">Строит флот для Республики и считает порт своей территорией. Забастовки и задержки грузов решает быстро и без огласки.</p>
                 <dl>
-                    <div><dt>Спонсирует</dt><dd><a href="#mercs">Mercenary Platoon</a></dd></div>
+                    <div><dt>Спонсирует</dt><dd><a href="#pmc">ЧВК</a>, <a href="#mercs">Mercenary Platoon</a></dd></div>
                     <div><dt>За что платит</dt><dd>Охрана доков, эскорт грузов, поиск шпионов среди рабочих.</dd></div>
                     <div><dt>Где искать</dt><dd>Зона Порта, верхние доки</dd></div>
                     <div><dt>Конкурент</dt><dd><a href="#sienar">Sienar Systems</a></dd></div>
@@ -280,7 +303,7 @@
                 <p class="slogan">«Всё для дома. Каждому дому»</p>
                 <p class="text-soft">Её товары есть в каждой квартире нижних уровней. Скупает лавки и склады, а несговорчивым хозяевам перекрывает поставки.</p>
                 <dl>
-                    <div><dt>Спонсирует</dt><dd>Торговая Гильдия</dd></div>
+                    <div><dt>Спонсирует</dt><dd><a href="#pmc">ЧВК</a>, Торговая Гильдия</dd></div>
                     <div><dt>За что платит</dt><dd>Контроль рынков и терминала, выкуп помещений, защита караванов.</dd></div>
                     <div><dt>Где искать</dt><dd>Терминал, рынки нижних уровней</dd></div>
                     <div><dt>Конкурент</dt><dd><a href="#czerka">Czerka Arms</a></dd></div>

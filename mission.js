@@ -64,6 +64,7 @@
     bounty:  { name: 'Bounty Hunters',    type: 'gang',    color: '#ff5544', emblem: 'BH', icon: 'images/icons/bounty.svg' },
     traders: { name: 'Торговая Гильдия',  type: 'trade',   color: '#FFD700', emblem: 'ТГ', icon: 'images/icons/traders.svg' },
     mercs:   { name: 'Независимые Наёмники', type: 'merc', color: '#a86bff', emblem: 'НН', icon: 'images/icons/mercs.svg' },
+    pmc:     { name: 'ЧВК',               type: 'merc',    color: '#b9c7dc', emblem: 'ЧВК', icon: 'images/icons/pmc.svg' },
     family:  { name: 'Семья Trehkorochkin',  type: 'gang', color: '#ff4d9d', emblem: 'СТ', icon: 'images/icons/family.svg' },
 
     // корпорации (описания — в sector3.html)
